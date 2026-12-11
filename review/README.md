@@ -11,15 +11,17 @@ editing this one.
 ## Structure
 
 - `SKILL.md` — everything the skill does: the six-step workflow, the finding contract, the report
-  format, the closing actions, and the directives
+  format, and the closing actions
 - `README.md` — this overview
 - `metadata.json` — version, author, abstract, references
 
 ## Usage
 
-An argument is always given — the skill never guesses a scope.
+A scope is always given — the skill never guesses one.
 
 ```bash
+/review changes             # everything uncommitted, untracked files included
+/review changes core/api/   # the uncommitted changes, narrowed to a path
 /review HEAD                # the last commit
 /review c265c4a             # a commit by hash
 /review c265c4a core/api/   # that commit, narrowed to a path
@@ -27,24 +29,24 @@ An argument is always given — the skill never guesses a scope.
 /review core/api/ deep      # same scope, read exhaustively
 ```
 
-Each argument is disambiguated with `git rev-parse --verify --quiet "<arg>^{commit}"`: it resolves
-to a commit, or it is a path.
+`changes` and `deep` are reserved words; write `./changes` for a path with that name. Every other
+argument is disambiguated with `git rev-parse --verify --quiet "<arg>^{commit}"`: it resolves to a
+commit, or it is a path.
 
-A commit argument makes the subject **a change**: only what that commit touched, with its message
-saying what it set out to do. A path argument makes the subject **code as it stands**: no diff, so
-every line at that path is in scope. `deep` is a modifier and does not change which of the two you
-get. `SKILL.md` _Directive 2_ states both halves.
+`changes` and a commit make the subject **a change**: only what was touched. A path on its own makes
+the subject **code as it stands**: every line at that path is in scope. `deep` is a modifier and does
+not change which of the two you get. _Step 1_ of `SKILL.md` defines both.
 
 ## What a review costs
 
 | Step      | Questions asked                                                  |
 | :-------- | :--------------------------------------------------------------- |
-| Scope     | 0, except one when no argument was given at all                  |
+| Scope     | 0, except one when the scope is missing or contradictory         |
 | Standards | 0, except one when the scope spans two mutually exclusive stacks |
 | Review    | 0                                                                |
 | Contract  | 0                                                                |
 | Report    | 0                                                                |
-| Close     | 1, once, at the end                                              |
+| Close     | 1 at most, and 0 when the outcome was already decided            |
 
 ## Design decisions
 
@@ -93,16 +95,17 @@ grounded in a failure scenario are scored, by a fixed ladder in `SKILL.md`.
 - **A new technology** — write its best-practices skill. This skill discovers it by reading the
   `description` of every installed `SKILL.md`, so nothing here needs editing
 - **A new closing action** — add it to _Step 6_ and its mechanics to _Closing Actions_
-- **Everything lives in `SKILL.md`.** The skill is deliberately three files — the Tier 2 minimum. Do
+- **A new constraint** — write it once, in the step it governs. There is no separate list of
+  directives to repeat it in
+- **Everything lives in `SKILL.md`.** The skill is deliberately three files — the _Tier-2_ minimum. Do
   not split content back out into side documents
 
 ## Related skills
 
-| Skill              | Relationship                                                                                                       |
-| :----------------- | :----------------------------------------------------------------------------------------------------------------- |
-| `*-best-practices` | Supply the rules. This skill supplies the process                                                                  |
-| `audit`            | Owns the review queue and the guard on `done` files; this skill only decides to exclude them from a review's scope |
-| `commit`           | Where a review hands off once its fixes are applied                                                                |
+| Skill                | Relationship                                           |
+| :------------------- | :----------------------------------------------------- |
+| `*-best-practices`   | Supply the rules. This skill supplies the process      |
+| `git-best-practices` | Owns `/commit`, where a review can hand off at the end |
 
 ## Acknowledgments
 

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Runs a code review against the standards a project already declares. Takes a commit, a path, or a commit narrowed to a path; detects the stack, loads the matching best-practices skills, and reports findings ranked by impact — each with its rule, one sentence of rationale, and a minimal patch. Technology-agnostic: it owns the review process, never the language rules. Use when the user asks to review a commit, the last commit, a file, or a directory, or types /review.
+description: Runs a code review against the standards a project already declares. Takes the uncommitted changes, a commit, or a path, with the first two optionally narrowed to paths; detects the stack, loads the matching best-practices skills, and reports findings ranked by impact — each with its rule, one sentence of rationale, and a minimal patch. Technology-agnostic: it owns the review process, never the language rules. Use when the user asks to review uncommitted changes, a commit, the last commit, a file, or a directory, or types /review.
 allowed-tools:
   - Bash
   - Read
@@ -11,7 +11,7 @@ allowed-tools:
 license: MIT
 metadata:
   author: gianllopez
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Code Review Standards
@@ -31,82 +31,91 @@ of them.
 
 ## When to Apply
 
-- The user types `/review <commit>`, `/review <path>`, or `/review <commit> <path>`
-- The user asks to _"review the last commit"_, _"revisa este archivo"_, _"review c265c4a"_, etc
-- The user wants a commit checked before it is pushed, or a module read against the standards
-- A task finishes with a commit and the user asks whether it is sound
+- The user types `/review` with any of the scopes in _Step 1_
+- The user asks to _"review my changes"_, _"revisa lo que no he confirmado"_, _"review the last commit"_, _"revisa este archivo"_, _"review c265c4a"_, etc
+- The user wants changes checked before they are committed, a commit checked before it is pushed, or a module read against the standards
+- A task finishes and the user asks whether its changes or commit meet the standards
 
 Do not run it to answer a question about code, to explain an implementation, or as an unrequested
 follow-up to work just written — a review is something the user asks for.
 
 ## Workflow
 
-| Step          | Resolved by                                     | Costs the user |
-| :------------ | :---------------------------------------------- | :------------- |
-| 1 · Scope     | the argument, disambiguated against _Git_       | nothing¹       |
-| 2 · Standards | the scope's paths + the installed skills        | nothing²       |
-| 3 · Review    | the rubric, at the requested depth              | nothing        |
-| 4 · Contract  | every candidate finding passes it or is dropped | nothing        |
-| 5 · Report    | one block per finding, ranked                   | reading time   |
-| 6 · Close     | one question, once                              | one answer     |
+| Step          | Resolved by                                 | Costs the user      |
+| :------------ | :------------------------------------------ | :------------------ |
+| 1 · Scope     | the argument, disambiguated against _Git_   | nothing¹            |
+| 2 · Standards | the scope's paths + the installed skills    | nothing²            |
+| 3 · Review    | the loaded rules, at the requested depth    | nothing             |
+| 4 · Contract  | every candidate passes it or is dropped     | nothing             |
+| 5 · Report    | one block per finding, ranked               | reading time        |
+| 6 · Close     | the user's earlier decision or one question | at most one answer³ |
 
-¹ Only when no argument was given — see _Step 1_.  
-² Only when the scope spans two mutually exclusive stacks — see _Step 2_.
+¹ Only when the scope is missing or contradictory — see _Step 1_.  
+² Only when the scope spans two mutually exclusive stacks — see _Step 2_.  
+³ Never when the outcome was already decided — see _Step 6_.
+
+Nothing else earns a question before the report, not even the depth. Take the documented default,
+state the scope and standards in the header, and review.
 
 ### Step 1 · Resolve the scope
 
-An argument is always given — the skill never guesses a scope. Three forms:
+A scope is always given — the skill never guesses one:
 
-| Invocation                   | Scope                                       | Subject    |
-| :--------------------------- | :------------------------------------------ | :--------- |
-| `/review <commit>`           | Everything that commit changed              | a change   |
-| `/review <commit> <path>...` | What that commit changed inside those paths | a change   |
-| `/review <path>...`          | The files at those paths, as they stand     | code as-is |
+| Invocation                   | Scope                                               | Subject    |
+| :--------------------------- | :-------------------------------------------------- | :--------- |
+| `/review changes`            | Everything uncommitted: staged, unstaged, untracked | a change   |
+| `/review changes <path>...`  | The uncommitted changes inside those paths          | a change   |
+| `/review <commit>`           | Everything that commit changed                      | a change   |
+| `/review <commit> <path>...` | What that commit changed inside those paths         | a change   |
+| `/review <path>...`          | The files at those paths, as they stand             | code as-is |
 
-`<commit>` is `HEAD` for the last one, or any hash or ref; `deep` combines with all three.
+`<commit>` is `HEAD` for the last one, or any hash or ref. `changes` and `deep` are reserved words;
+write `./changes` for a path with that name. `deep` combines with every form. A request in prose maps
+to the same forms: _"review my uncommitted changes"_ is `changes`.
 
-Disambiguate every argument instead of guessing from its shape — a short hash and a filename can
-look alike:
+Disambiguate the remaining arguments instead of guessing from their shape — a short hash and a
+filename can look alike:
 
 ```bash
 git rev-parse --verify --quiet "<arg>^{commit}"   # exit 0 → a commit · non-zero → a path
 ```
 
-At most one argument resolves to a commit; the rest are paths. If none does, the subject is code
-as-is. A branch name resolves to its tip commit, which is a harmless superset. If no argument was
-given at all, ask which commit or path — never default to `HEAD`, and never fall back to reviewing
-the working tree.
+At most one argument resolves to a commit; the rest are paths. A branch name resolves to its tip
+commit. If the scope is missing, or combines `changes` with a commit, ask which one to review. Never
+default to `HEAD` or to the uncommitted changes.
 
-**Read the scope:**
+**Read uncommitted changes:**
 
 ```bash
-git show --stat <commit>          # what it touched
-git show <commit>                 # the change itself
-git show <commit> -- <path>...    # the change, narrowed to paths
-git log -1 --format=%B <commit>   # its stated purpose
+git status --short --untracked-files=all [-- <path>...]   # every file, untracked included
+git diff HEAD [-- <path>...]                              # staged and unstaged changes together
 ```
 
-A path scope does not involve _Git_ at all: list the files under the path and read them.
+`git diff` omits untracked files, so read each one in full: every line in it is new. When there are
+no changes in scope, say so in one line and stop. Never fall back to `HEAD`. Reading this scope never
+stages, stashes, or restores anything.
 
-**Read the commit message.** It states what the change set out to do, which is what tells a
-deliberate behavior change apart from an accidental one — the noise floor in _Step 4_ excludes the
-first and not the second. A path scope has no message and no stated purpose, so that exclusion
-simply has nothing to apply to.
+**Read a commit:**
+
+```bash
+git show --stat <commit> [-- <path>...]   # what it touched
+git show <commit> [-- <path>...]          # the change itself
+git log -1 --format=%B <commit>           # its stated purpose
+```
+
+**Read a path:** list the files under it and read them, without involving _Git_.
+
+**Find the stated purpose.** It separates a deliberate behavior change, which _Step 4_ excludes, from
+an accidental one. For a commit, it is the message. For uncommitted changes, it is the request that
+produced them, when it is known; never infer it from the diff. A path has none.
+
+**Stay inside the scope.** In a change, untouched code is out of scope even when it is worse, unless
+the change makes it wrong. A renamed field that breaks an old consumer is a finding on the change,
+not on the consumer. In a path, every line is in scope, and code elsewhere is only context.
 
 **Exclusions.** Lock files, generated artifacts, vendored directories, and `AGENTS.md` files
 compiled from rules are not reviewed — report them as excluded in one clause rather than reading
 them.
-
-**The audit queue.** In a repository the `audit` skill tracks, check the scope's files against it
-and drop the ones marked `done`: the user already read them line by line, so reviewing them again
-spends time re-deriving a conclusion they reached. Name the count in the report header
-(`2 files skipped (audit: done)`) — never drop them silently, because _"no findings"_ over a
-filtered scope is a false result.
-
-That exclusion is this skill's alone. The `audit` guard governs _writing_, so nothing stops a `done`
-file from being read: if the user asks for one to be reviewed anyway, review it. Everything else —
-how to read a status, when a status may change, and the guard on editing a `done` file — belongs to
-the `audit` skill and is not restated here.
 
 ### Step 2 · Load the standards
 
@@ -202,10 +211,10 @@ reported only if it is noticed while applying them — see _Step 4_ — and neve
 
 #### Depth
 
-| Mode              | Reads                                                                                                                                                                              |
-| :---------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `quick` (default) | on a commit, the diff plus enough surrounding lines to judge each hunk; on a path, the files themselves; both add the selected rules and the repository's conventions              |
-| `deep`            | all of the above, plus each modified file in full, the call sites of every changed signature, the adjacent tests, and `git log -L` / `git blame` on hunks that rewrite recent work |
+| Mode              | Reads                                                                                                                                                                                              |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quick` (default) | on a change, the diff plus enough surrounding lines to judge each hunk, and untracked files in full; on a path, the files themselves; both add the selected rules and the repository's conventions |
+| `deep`            | all of the above, plus each modified file in full, the call sites of every changed signature, the adjacent tests, and `git log -L` / `git blame` on hunks that rewrite recent work                 |
 
 `deep` is for changes that earn it — a refactor across modules, a migration, anything touching
 authorization. Do not promote a review to `deep` on your own; run what was asked, and if the change
@@ -221,14 +230,20 @@ A finding carries three things:
    state, and the wrong output or crash it produces
 3. **Fix** — the minimal patch that resolves it
 
-Missing any of the three, it is not a finding. An observation with no anchor is a remark, one with
-no ground is an opinion, and one with no fix is a complaint. None of them go in the report.
+Missing any of the three, it is not a finding. Do the work that produces the missing part or drop the
+candidate; never publish it partial.
 
-The second ground is a safety valve, not an invitation. _Step 3_ is explicit that this skill
-does not hunt for defects no rule claims. But a reviewer who trips over a real one while applying
-the rules reports it instead of stepping around it — a secret in the diff, an inverted condition, an
-error path that leaves the system half-changed. It earns the same anchor and the same minimal patch
-as any other finding, and the ladder below scores it because no rule declared its impact.
+The second ground is a safety valve, not an invitation to hunt. A real defect noticed while applying
+the rules is reported — a secret in the diff, an inverted condition, an error path that leaves the
+system half-changed — and the ladder below scores it, because no rule declared its impact.
+
+**Confirm it or drop it.** Never hedge with _"this may be"_ or _"consider whether"_: read the call
+site, the type, or the migration until the finding is confirmed. The one exception depends on runtime
+information that no reading supplies. Write it as an unnumbered question after the findings, with its
+anchor and the answer that would make it a defect.
+
+**Never invent a standard.** An unwritten preference is not a finding. When something is worth
+standardizing, offer in one unnumbered clause after the findings to add a rule to the relevant skill.
 
 #### Impact
 
@@ -247,11 +262,10 @@ the rule already made that judgment, and re-scoring makes two reviews of the sam
 #### Never reported
 
 The noise floor. Each of these is a real thing someone could say about the code, and none of them
-belong in a review the user reads before committing:
+belong in a review:
 
 - Anything a formatter, linter, typechecker, or compiler already catches — those run separately
-- On a commit scope, pre-existing issues on lines the commit did not touch, unless the commit
-  makes them wrong. A path scope has no such exclusion — every line in it is the subject
+- Issues outside the scope, as _Step 1_ defines it
 - Style that no loaded rule and no repository convention states
 - Missing tests as a blanket complaint. A specific branch the change makes reachable and leaves
   untested is a finding; _"add tests"_ is not
@@ -261,8 +275,9 @@ belong in a review the user reads before committing:
 
 ### Step 5 · Report
 
-The report is the whole answer. It opens the turn — no preamble — and nothing follows it but the
-closing question.
+The report opens the turn and contains only the header, the findings, and the unnumbered notes this
+skill allows. No preamble, verdict, recap, or encouragement: the header already carries the count.
+What follows it is decided in _Step 6_.
 
 #### Header
 
@@ -275,13 +290,15 @@ closing question.
 The first line names the scope in the shape it was resolved:
 
 ```text
+… · uncommitted changes                 staged, unstaged, and untracked
+… · uncommitted changes ∩ `core/api/`   the same, narrowed to paths
 … · commit `c265c4a`                    a whole commit
 … · commit `c265c4a` ∩ `core/api/`      a commit narrowed to paths
 4 files · 612 lines · `core/api/`       a path, where there is no diff to count
 ```
 
-State excluded and skipped files here in one clause when there were any: `2 files skipped (audit:
-done)`, `lock files excluded`.
+Count untracked files and their lines as additions. State excluded files here in one clause when
+there were any: `lock files excluded`.
 
 #### One block per finding
 
@@ -326,151 +343,53 @@ what the user reads does not have to.
 
 ### Step 6 · Close
 
-The review is not finished when the findings are written — it is finished when the user has been
-asked what to do with them. In the same turn as the report, call `AskUserQuestion` once, with
-`multiSelect`, offering only the actions that apply:
+Ask only when the outcome is still open. Check what was already said, in this order:
+
+| What was already said                           | What happens after the report               |
+| :---------------------------------------------- | :------------------------------------------ |
+| Report only, read-only, or no edits             | End the turn without edits or a question    |
+| Apply all the fixes, or a named subset          | Apply exactly those, without asking         |
+| Do not ask, with no decision on the fixes       | End the turn without edits or a question    |
+| Nothing, and another agent requested the review | End the turn without edits or a question    |
+| Nothing, and the user requested the review      | Ask the closing question, in this same turn |
+
+The user's explicit instructions always win. An agent may narrow what the user authorized, never
+expand it. Being told not to ask is not permission to edit. A request to commit is a separate
+decision: honor it only when the user made it, under the conditions in _Continuing to `/commit`_.
+
+**The closing question** is one `AskUserQuestion` call, with `multiSelect`, offering only the actions
+that apply:
 
 - **Apply the fixes** — all of them, or a subset the user picks
-- **Mark the files with findings as `pending`** — offered only when the repository has an audit
-  database
-- **Continue to `/commit`** — offered only after fixes were applied, since that is what puts
-  changes in the working tree
+- **Continue to `/commit`** — offered when fixes can be applied, or when a `changes` review found
+  nothing. With findings, its description says it runs only after every fix is applied
 
-On no findings, the question narrows to whatever remains useful, and disappears entirely when
-nothing does. The mechanics of all three are in _Closing Actions_ below.
+When neither action applies, the report ends the turn.
 
 ## Closing Actions
 
-The mechanics behind the three actions offered in _Step 6_. The audit filter that runs _before_ a
-review is in _Step 1_.
-
-### Marking files `pending`
-
-Scope it to the files that carried findings, not to everything reviewed — a clean file has nothing
-new for the user to look at. The `audit` skill owns the rest: how the status is written, and the
-rule that it is written only when the user asks in the same turn.
-
 ### Applying the fixes
 
-Fixes land in the working tree, never in history. Reviewing commit `c265c4a` and applying a fix
-produces new uncommitted changes on top of it; it does not amend, rebase, or rewrite that commit.
-Never do so unless the user asks for it in those words.
+Write the report first, even when the fixes were approved in advance. Fixes land in the working tree:
+never stage them, and never amend, rebase, or rewrite a commit unless the user asks for it in those
+words.
 
-**Apply exactly what the report showed.** The user approved the patch they read. A fix that grew
-between the report and the edit is a different fix, and it was never approved. If the better
-solution only became clear while editing, stop, say what changed, and ask.
+- **Apply exactly what the report showed**, strongest impact first. If a better solution appears
+  while editing, leave that finding unapplied and report why
+- **Skip a patch that no longer applies** and name it. Do not improvise a replacement
+- **Change nothing that was not a finding**, even in the same file
 
-Order strongest impact first, so a run that has to stop partway has resolved the worst of it.
-
-**When a patch no longer applies** — the file moved on, another change landed, the anchor drifted —
-skip it, name it, and do not improvise a replacement. A finding that cannot be applied as written
-goes back to the user, not into a fix they have not seen.
-
-**Change nothing that was not a finding.** Being inside the file is not a reason to fix something
-adjacent; that edit has no finding, no rationale, and no approval, and it lands in a diff the user is
-about to commit.
-
-Close by reporting what was applied and what was not — and stop. Do not re-review the result. The
-review already ran, the patches came from it, and a second pass over the same change is the loop that
-makes reviews expensive. If the user wants the applied state reviewed, they will ask.
+Close by reporting what was applied and what was not, then stop. Do not review the result unless the
+user asks: a second pass over the same change is the loop that makes reviews expensive.
 
 ### Continuing to `/commit`
 
-Offered only when fixes were applied in this run — that is the only thing that puts changes in the
-working tree, and without changes there is nothing to commit. A clean review of an existing commit
-ends without this option.
+Hand off only when all of these hold; otherwise name what is missing and stop:
 
-Hand off to the `commit` skill and let it do its own work: it analyzes the staged changes and writes
-the _Conventional Commit_. Do not compose the message here, and do not stage or commit anything
-because the review went well. The user picking the action is the approval to hand off, not the
-approval to commit.
+- The user chose it in the closing question or asked for it in this conversation
+- No finding remains unapplied, unless the user explicitly asked to commit despite it
+- Something is staged, and every applied fix is staged with it. `/commit` reads only staged changes,
+  so an unstaged fix would be left out. The user does the staging
 
-If findings remain unapplied, the option is not offered. Committing over a known finding is a
-decision the user can make deliberately by asking — never one this skill suggests.
-
----
-
-# 🔧 User Directives
-
-> These blocks define the skill's _behavior_. Directives 1–2 govern how a review starts, 3–6 what
-> becomes a finding, 7 how it is written, and 8 how it ends.
-
-## 🔧 Directive 1 — Resolve, do not ask
-
-A review starts with zero questions. Scope comes from the argument, standards come from the scope's
-paths and the installed skills, and both are stated in the report header so the user can see what
-was assumed and correct it in one word.
-
-Two questions are allowed, and only these: _Step 1_'s, when no argument was given at all, and
-_Step 2_'s, when the scope spans two mutually exclusive stacks. Nothing else earns a question before
-the report — not the depth, not whether to include a file. Pick the documented default, state it,
-and review.
-
-## 🔧 Directive 2 — Review the scope, not the repository
-
-The subject is whatever the argument named, and it never grows.
-
-On a commit scope the subject is the change. Code the commit did not touch is out of scope even
-when it is worse than the code that changed, with one exception: the commit makes it wrong. A
-renamed field whose old consumers now break is a finding on the commit, not on the consumers.
-
-On a path scope the subject is the files at that path, in full — there is no diff, so every line
-in them is fair game. What stays outside is everything else: a call site in another module is
-context to read, never a place to look for findings.
-
-This is what keeps a review's cost proportional to what was asked for, which is the only reason it
-can run on every commit.
-
-## 🔧 Directive 3 — The contract is not negotiable
-
-Anchor, ground, and fix. All three, on every finding, or it does not go in the report. When a
-candidate has only two, the choice is to do the work that produces the third or to drop it — never
-to publish it partial and let the user finish it.
-
-## 🔧 Directive 4 — Never invent a standard
-
-If no loaded rule covers it and no repository convention states it, it is not a finding — the one
-exception being a real defect noticed in passing, which _Step 4_'s second ground admits. A
-preference that has never been written down does not become a standard by appearing in a review.
-
-When something genuinely worth standardizing turns up, say so in one clause after the findings and
-offer to add a rule to the relevant skill. That is a proposal, not a finding, and it never gets a
-numbered block.
-
-## 🔧 Directive 5 — Impact is inherited, never invented
-
-A rule declares its `impact`. Copy it verbatim into the finding. Only findings grounded in a failure
-scenario are scored here, and only by the ladder in _Step 4_.
-
-Re-scoring a rule's impact because this instance felt minor is how two reviews of the same defect
-end up disagreeing, and it quietly overrides a judgment the rule's author already made deliberately.
-
-## 🔧 Directive 6 — Confidence is part of the contract, not a disclaimer
-
-A finding that cannot be verified from what was read is not hedged into the report with _"this may
-be"_ or _"consider whether"_. Either read enough to confirm it — the call site, the type, the
-migration — or drop it.
-
-The one legitimate hedge is a finding that depends on runtime information no amount of reading
-supplies. Write it as a question with its anchor and the answer that would make it a defect, and
-place it after the findings, unnumbered.
-
-## 🔧 Directive 7 — The report is the whole answer
-
-The turn opens with the report header and ends with the closing question. Between them there is
-nothing but findings.
-
-No preamble (_"I've reviewed your changes and found a few things"_), no verdict paragraph (_"overall
-the code is well structured"_), no summary restating the findings after listing them, and no
-encouragement. The header already carries the count and the shape; a reader who wants the summary
-reads the header. Every line that is not a finding is a line between the user and the work.
-
-## 🔧 Directive 8 — The closing question closes the turn
-
-The turn that reports findings ends with the `AskUserQuestion` call, in that same turn. Not with
-a sentence offering help, not deferred to the next turn, and not skipped because the findings looked
-self-explanatory or the user seemed to be in a hurry.
-
-The findings exist to be acted on, and the gap between reading them and acting on them is exactly
-where a review stops paying for itself. When nothing actionable remains — no findings, no audit
-database, nothing to commit — there is no question to ask, and the report ends the turn on its own.
+Then hand off to the `git-best-practices` skill, which owns `/commit` and writes the message. Do not
+compose it here.

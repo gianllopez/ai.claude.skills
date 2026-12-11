@@ -4,7 +4,7 @@ description: Guide and templates for authoring new Agent Skills in this collecti
 license: MIT
 metadata:
   author: gianllopez
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # Skill Factory
@@ -26,8 +26,8 @@ Per the official [Agent Skills spec](https://platform.claude.com/docs/en/agents-
 
 | Tier           | Use when…                                                                                      | Files                                                                       | Examples                                                                        |
 | -------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 1 · Minimal    | One stable instruction/procedure, no assets, no versioning                                     | `SKILL.md`                                                                  | `commit`                                                                        |
-| 2 · Procedural | A workflow or tool integration; may bundle helper scripts; benefits from versioning + a README | `SKILL.md`, `metadata.json`, `README.md`, optional `scripts/`, `templates/` | `notion`, `audit`, `review`, `skill-factory`                                    |
+| 1 · Minimal    | One stable instruction/procedure, no assets, no versioning                                     | `SKILL.md`                                                                  | None at present                                                                 |
+| 2 · Procedural | A workflow or tool integration; may bundle helper scripts; benefits from versioning + a README | `SKILL.md`, `metadata.json`, `README.md`, optional `scripts/`, `templates/` | `notion`, `review`, `skill-factory`                                             |
 | 3 · Compiled   | A large, evolving catalog of many independent rules distributed as one compiled document       | Tier 2 **+** `rules/` **+** `AGENTS.md` (generated)                         | `django-rest-framework-best-practices`, `react-native-with-expo-best-practices` |
 
 **Heuristic:** one instruction → _Tier 1_ · one workflow/tool → _Tier 2_ · many rules needing a single distributable artifact → _Tier 3_.
@@ -49,7 +49,7 @@ Use when the skill is a single, stable instruction or procedure with no supporti
 └── SKILL.md
 ```
 
-**Example:** `commit` — one procedure (analyze staged changes, write a _Conventional Commit_).
+**Examples:** none at present. `/commit` is part of `git-best-practices`, a _Tier-3_ skill.
 
 **Promote to Tier 2 when** you start wanting a helper script, bundled assets, or version metadata.
 
@@ -67,7 +67,7 @@ Use when the skill encodes a workflow or a tool/_API_ integration. It may bundle
 └── templates/        # optional: copy-ready assets the skill hands out
 ```
 
-**Examples:** `notion` (workflow over an _API_), `audit` (`scripts/audit.py` helper), `review` (three files, nothing else), and `skill-factory` itself (bundles `templates/`).
+**Examples:** `notion` (workflow over an _API_), `review` (three files, nothing else), and `skill-factory` itself (bundles `templates/`).
 
 **Everything lives in `SKILL.md`.** A _Tier-2_ skill never splits its instructions across side documents — the complete procedure stays in `SKILL.md` so a single read gives the whole picture. Several hundred lines is normal; `notion` and `review` both sit there. Prefer a `scripts/` helper over prose when an operation must be deterministic.
 
@@ -124,6 +124,9 @@ The only file the official spec requires. _YAML_ frontmatter + a markdown body.
 ---
 name: <skill-name>
 description: <what it does AND when to use it; trigger words>
+allowed-tools: # optional: tools the skill may use without a permission prompt
+  - Bash
+  - Read
 license: MIT # optional (Tier 2/3 convention)
 metadata: # optional (Tier 2/3 convention)
   author: <handle>
@@ -139,6 +142,10 @@ metadata: # optional (Tier 2/3 convention)
 
 - `name`: chosen by the user (never generated) · lowercase letters, numbers, hyphens only · ≤ 64 chars · no _XML_ tags · must not contain `anthropic` or `claude`
 - `description`: non-empty · ≤ 1024 chars · no _XML_ tags · must say what the skill does and when _Claude_ should use it (this is the text _Claude_ matches against)
+
+**Optional field (_Claude Code_):**
+
+- `allowed-tools`: a list of the tools the skill may use without asking for permission while it is active · list only what the procedure actually runs (`notion`, `review`, and `deployment-workflow` declare it) · omit it when the skill needs no tools
 
 **Checklist:**
 
