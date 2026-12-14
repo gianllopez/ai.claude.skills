@@ -6,20 +6,20 @@ yarn.lock
 # os
 .DS_Store
 
-# claude code
+# claude
 synced/
 
 # ----- Pending ⌛ -----
-# TODO: Agregar correos electrónicos como componente, pero primero verificar que no exista [`design-system-factory`].
-# TODO: Verificar que no hayan textos en los componentes que deban ser incluidos en las notas de uso [`design-system-factory`].
-# TODO: Eliminar las variantes de logos que no se usen [`design-system-factory`].
-# TODO: Cambiar la agrupación por carpeta a por dominio en todos lados [`deployment-workflow`].
-# TODO: Agregar grupos de revisiones (errores, seguridad, escalabilidad, etc.) [`review`].
-# TODO: Actualizar a rutas compartidas por grupo `<dominio>`: proyectos en `/srv/<dominio>/<servicio>` (root:<dominio> 2775) y llaves de despliegue en `/etc/ssh/keys/deploy/<dominio>/` (root:<dominio> 640), usadas desde `/etc/ssh/ssh_config.d/<dominio>.conf` [`deployment-workflow`].
 
 # ----- Done ✅ --------
 # DONE: Agregar pruebas automatizadas de las implementaciones [`django-rest-framework-best-practices`].
 # DONE: Agregar comentarios en inglés y con estructura estandar [`django-rest-framework-best-practices`].
 # DONE: Modificar para que no se incluya el enlace de la sesión de Claude Code en el mensaje de "commit" [`git-best-practices`].
-# DONE: Eliminar las "trailling commas" en `fields` de los serializadores [`django-rest-framework-best-practices`].
 # DONE: Crear "skill" para despliegues automatizados [`deployment-workflow`].
+# DONE: Actualizar a rutas compartidas por grupo `<dominio>`: proyectos en `/srv/<dominio>/<servicio>` (root:<dominio> 2775) y llaves de despliegue en `/etc/ssh/keys/deploy/<dominio>/` (root:<dominio> 640), usadas desde `/etc/ssh/ssh_config.d/<dominio>.conf` [`deployment-workflow`].
+# DONE: Agregar grupos de revisiones (errores, seguridad, escalabilidad, etc.) [`review`].
+# DONE: Verificar que no hayan textos en los componentes que deban ser incluidos en las notas de uso [`design-system-factory`].
+# DONE: Eliminar las variantes de logos que no se usen [`design-system-factory`].
+# DISCARDED: Eliminar las "trailling commas" en `fields` de los serializadores; se mantienen por PEP 8, diffs de una sola línea, formateadores compatibles con Black y coherencia con `path()` [`django-rest-framework-best-practices`].
+# DISCARDED: Agregar correos electrónicos como componente; ya existe como `newsletter` [`design-system-factory`].
+# DISCARDED: Cambiar la agrupación por carpeta a por dominio en todos lados; la skill siempre buscó en todo `~/.ssh/config.d/` y ya funciona con las carpetas por usuario [`deployment-workflow`].
