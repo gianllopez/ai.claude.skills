@@ -13,7 +13,7 @@ tags: print, documents, identity, contact data, legal
 
 1. Legal documents (`quote`, `invoice`, contracts, email footer of marketing mail): legal name, tax ID and full address always
 2. The subset for each non-legal piece is chosen with the user (reference: _ASKIT_ business card and envelope with full address; letter with only phone and email, one per line, linked (`tel:`, `mailto:`); folder with phone, email and website)
-3. Order: legal name first in 600 `secondary-950`, then data in 400 `secondary-500` (`secondary-600` where the piece needs more weight)
+3. Order, weights and tones chosen with the user and kept the same on every piece (reference: _ASKIT_ legal name first in 600 `secondary-950`, then data in 400 `secondary-500`, `secondary-600` where the piece needs more weight)
 4. Each piece shows its own subset, but every value comes from the identity table (see `scope-brand-intake`); never retype a value in a piece
 5. Personal data (name, role, personal email) appears only as sample data in templates
 

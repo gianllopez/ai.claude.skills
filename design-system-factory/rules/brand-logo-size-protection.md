@@ -12,7 +12,7 @@ tags: logo, minimum size, clear space, misuse
 **Guidelines:**
 
 1. Clear space: 2X on every side, where X is a defined logo measure (reference: the width of the square dot of the "i")
-2. Minimums (reference): primary 24px on screen and 8 mm printed; symbol 16px and 5 mm; below the primary minimum, use the symbol
+2. Minimums defined for each brand from its logo (reference: _ASKIT_ primary 24px on screen and 8 mm printed; symbol 16px and 5 mm); below the primary minimum, use the symbol
 3. Check every component: any logo element below the minimum is a defect (reference: `report__symbol` raised from 12pt, 4.2 mm, to 15pt, 5.3 mm)
 4. Never distort, rotate, separate or reorder parts, add shadows or effects, retype the text, or place it on `primary-500`
 

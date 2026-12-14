@@ -11,9 +11,9 @@ tags: states, focus, hover, disabled, accessibility
 
 **Guidelines:**
 
-1. Focus: one ring, `outline: 2px solid secondary-800` with `outline-offset: 2px`; on `secondary-800`, `secondary-900` or `secondary-950` surfaces the ring is `primary-500`
-2. Hover: filled elements go one step lighter (`primary-500` → `primary-400`); transparent or `white` elements take `secondary-100`, and `secondary-700` on dark surfaces; hover styles go inside `@media (hover: hover)` so they do not stick on touch screens
-3. Disabled: background `secondary-100`, text `secondary-400`, border `neutral-300` (`neutral-200` on buttons)
+1. Focus: one ring for the whole system, chosen with the user, at least 2px and 3:1 against its background (see `color-measure-contrast`), with a second tone for dark surfaces (reference: _ASKIT_ `outline: 2px solid secondary-800` with `outline-offset: 2px`, and `primary-500` on `secondary-800`, `secondary-900` or `secondary-950`)
+2. Hover: one treatment per kind of element, chosen with the user (reference: _ASKIT_ filled elements one step lighter, `primary-500` → `primary-400`; transparent or `white` elements `secondary-100`, and `secondary-700` on dark surfaces); hover styles go inside `@media (hover: hover)` so they do not stick on touch screens
+3. Disabled: one treatment chosen with the user (reference: _ASKIT_ background `secondary-100`, text `secondary-400`, border `neutral-300`, `neutral-200` on buttons)
 4. Never remove the outline without replacing it
 
 **Incorrect (removed outline):**

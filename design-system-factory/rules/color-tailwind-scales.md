@@ -1,7 +1,7 @@
 ---
 title: Build the Palette on Tailwind CSS Scales
 impact: CRITICAL
-description: The palette is 50–950 scales with a DEFAULT step (primary, secondary and any additional brand scales, plus Tailwind status and neutral scales) plus white, used as flat tones, and nothing outside them
+description: The palette is 50–950 scales with a DEFAULT step (primary, secondary and any additional brand scales, plus Tailwind status and neutral scales) plus white, with the color treatment the brand chose, and nothing outside them
 tags: color, palette, tailwind, tokens
 ---
 
@@ -18,10 +18,10 @@ tags: color, palette, tailwind, tokens
 5. `neutral` (`gray`) for borders on `white`, `DEFAULT` `neutral-200`; plus `white`
 6. When a status scale is confusable with a brand color, replace it with the nearest _Tailwind CSS_ scale that is not and record the change (reference: orange brand → warning `yellow`, never `amber` or `orange`); when no clear alternative exists, tell the user
 7. Chart colors (`chart-1` … `chart-5`) are aliases of palette tones, never new colors
-8. Color is flat: no gradients and no semi-transparent tones (such as `primary-500/10`), except the gradients the brand defines (reference: _ASKIT_, only in the logo files) and the modal backdrop (see `surf-no-shadows`)
+8. Color treatment chosen with the user: whether gradients or semi-transparent tones (such as `primary-500/10`) are used, and where; every other surface stays flat (reference: _ASKIT_ is flat, with gradients only in the logo files and transparency only in the modal backdrop, see `surf-no-shadows`)
 9. Base the whole system on _Tailwind CSS_ v4.3 scales and names (text sizes, spacing, radius, breakpoints) and ship a theme file that replaces the default palette
 
-**Incorrect (loose values and a gradient):**
+**Incorrect (loose values, and a gradient the brand did not choose):**
 
 ```css
 .badge {

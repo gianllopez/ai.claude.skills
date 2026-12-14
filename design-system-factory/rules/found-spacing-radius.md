@@ -1,7 +1,7 @@
 ---
 title: Use the Spacing and Radius Scales With Fixed Assignments
 impact: MEDIUM
-description: Spacing uses the whole 4px steps of the Tailwind CSS scale and each radius step has an assigned use; brand graphics take the corner of the logo feature they derive from
+description: Spacing uses the whole 4px steps of the Tailwind CSS scale with fixed assignments, and each brand assigns its radius steps to components and graphics with the user
 tags: spacing, radius, layout, tokens
 ---
 
@@ -12,8 +12,8 @@ tags: spacing, radius, layout, tokens
 **Guidelines:**
 
 1. Spacing: multiples of 4px, only whole steps (`spacing-1`, `spacing-2`, `spacing-3`…); half steps (`0.5`, `1.5`, `2.5`, `3.5`) break the 4px grid; `spacing-1`/`2` icon gaps, `spacing-4` inside controls, `spacing-6` inside cards, `spacing-8` between blocks, `spacing-16`/`24` between sections
-2. Radius: `sm` checkboxes; `lg` buttons, fields, icon boxes, menu options, tooltips, skeletons; `xl` alerts, menus, tables, toasts; `2xl` cards, panels; `3xl` modals; `full` pills, avatars, switches, counters; `md` (6px) is not used because it breaks the 4px grid
-3. Patterns and brand graphics take the corner of the logo feature they derive from (reference: `radius-none` in _ASKIT_, from the square dot)
+2. Radius: each brand assigns one radius step to each kind of component, chosen with the user (reference: _ASKIT_ `sm` checkboxes; `lg` buttons, fields, icon boxes, menu options, tooltips, skeletons; `xl` alerts, menus, tables, toasts; `2xl` cards, panels; `3xl` modals; `full` pills, avatars, switches, counters); `md` (6px) is not used because it breaks the 4px grid
+3. Patterns and brand graphics keep the corner style recorded in their component file (reference: `radius-none` in _ASKIT_, from the square dot)
 4. No values outside the scales
 
 **Incorrect (arbitrary values):**

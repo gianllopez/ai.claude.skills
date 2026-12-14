@@ -1,30 +1,34 @@
 ---
-title: Separate Surfaces With Borders, Never Shadows
+title: Choose One Elevation Style per Brand
 impact: CRITICAL
-description: No shadow of any kind is used; every surface that needs separation gets a 1px border
+description: Each brand chooses with the user how surfaces separate (borders, shadows or both) and applies that one style to every surface; the reference uses borders and no shadows
 tags: surfaces, borders, shadows, elevation
 ---
 
-## Separate Surfaces With Borders, Never Shadows
+## Choose One Elevation Style per Brand
 
-**Impact (CRITICAL):** Shadows disappear in print, render differently per screen and conflict with the flat language of the brand.
+**Impact (CRITICAL):** Borders on some surfaces and shadows on others make the system look improvised; one elevation style, chosen once, keeps every surface related.
 
 **Guidelines:**
 
-1. No `box-shadow`, `drop-shadow`, `text-shadow` or inset shadows, including on overlays (menus, modals, toasts); _Tailwind CSS_ `ring-*` utilities are shadows too, so use `outline-*` (see `surf-interaction-states`)
-2. Every card, menu, modal, table, tooltip and toast has a 1px border
-3. Modals and side panels sit on a backdrop of `secondary-950` at 50 % opacity
-4. The logo never gets shadows or effects either
+1. Choose the elevation style with the user from alternatives: borders, shadows or a defined mix (reference: _ASKIT_ uses no `box-shadow`, `drop-shadow`, `text-shadow`, inset shadow or _Tailwind CSS_ `ring-*` utility, and a 1px border on every card, menu, modal, table, tooltip and toast)
+2. Apply the chosen style to every surface that needs separation, never one style per component; wherever it uses borders, their tones follow `surf-tinted-border-200` and `surf-neutral-borders`, and form controls keep their border in any style
+3. Shadows do not reproduce in print: printed pieces separate surfaces with borders or fills
+4. Modals and side panels sit on a backdrop of `secondary-950` at 50 % opacity
+5. The logo never gets shadows or effects
 
-**Incorrect (shadow for elevation):**
+**Incorrect (borders on one surface, shadows on another):**
 
 ```css
 .menu {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
+.modal {
+  border: 1px solid var(--neutral-200);
+}
 ```
 
-**Correct (border for separation):**
+**Correct (_ASKIT_ reference: one style, borders only):**
 
 ```css
 .menu {

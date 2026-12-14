@@ -1,7 +1,7 @@
 ---
 title: Ship a Tailwind CSS Theme That Restricts the Palette
 impact: MEDIUM
-description: A theme file for Tailwind CSS v4.3 loads the local fonts, replaces the default palette with the system scales and disables shadows
+description: A theme file for Tailwind CSS v4.3 loads the local fonts, replaces the default palette with the system scales and keeps only the shadows the brand chose
 tags: tailwind, theme, code, tokens
 ---
 
@@ -14,7 +14,7 @@ tags: tailwind, theme, code, tokens
 1. `code/tailwind__theme.css` with `@theme { --color-*: initial; … }` and only the system scales, `white` and `chart-1` … `chart-5`
 2. Keep text sizes, spacing, radius and breakpoints as _Tailwind CSS_ ships them
 3. Set `--font-sans` to the brand family, with `@font-face` pointing at the local files of `found-single-typeface`; a second family, when the brand defines one, as `--font-heading`
-4. Reset `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*` and `--text-shadow-*`
+4. Reset `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*` and `--text-shadow-*`, then define only the shadows of the elevation style the brand chose (see `surf-no-shadows`; reference: _ASKIT_ defines none)
 5. With _Tailwind CSS_, projects load only the theme and build each component from the _Tailwind CSS_ equivalent in its component file; they do not load `components/bundle.css`
 6. Without _Tailwind CSS_, projects load `tokens.css` and `components/bundle.css`
 

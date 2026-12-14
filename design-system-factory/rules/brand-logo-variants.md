@@ -12,7 +12,7 @@ tags: logo, brand, assets, favicon, app icon
 **Guidelines:**
 
 1. Two forms: `logo__primary--*` (full logo, default) and `logo__symbol--*` (symbol only: favicon, app icon, avatar, small marks)
-2. Color modifiers to choose from: `--gradient` (light backgrounds, default), `--gradient-negative` (dark backgrounds, primary only), `--flat` (solid brand colors, small sizes and print), `--negative` (all white), `--black` (one-ink print)
+2. Color modifiers name how each variant is colored, in English kebab-case, and are defined from the brand's own logo (reference: _ASKIT_ `--gradient` for light backgrounds and the default, `--gradient-negative` for dark backgrounds, primary only, `--flat` for solid brand colors, small sizes and print, `--negative` all white, `--black` one-ink print)
 3. Ship a variant only when it is in use: a piece of the catalog (see `comp-catalog`) places it, or, for the favicon, the app icons and the `site.webmanifest`, the brand has a website or an app
 4. When a piece starts needing a variant, generate it then from the original vectors; when no piece uses a variant anymore, remove it (see `gov-versioning`, `gov-assets-registry`)
 5. Text converted to outlines; never retyped with the font

@@ -4,16 +4,16 @@ description: Standard for creating, extending and auditing a company's brand des
 license: MIT
 metadata:
   author: gianllopez
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Design System Factory
 
-Standard for building and maintaining the design system of a company brand: a single source that describes how every piece derived from the brand must look and be written, from tokens and components to printed stationery, digital documents, email and social templates. The system is brand-level, not a product: websites, apps, real presentations and personalized pieces are derived designs built from it. The rules optimize for one recognizable family across media, accessible contrast, print-ready output, predictable naming, and changes that are versioned and reviewable. The _ASK TECHNOLOGY S.A.S._ (_ASKIT_) system is the worked reference for every rule.
+Standard for building and maintaining the design system of a company brand: a single source that describes how every piece derived from the brand must look and be written, from tokens and components to printed stationery, digital documents, email and social templates. The system is brand-level, not a product: websites, apps, real presentations and personalized pieces are derived designs built from it. The rules optimize for one recognizable family across media, accessible contrast, print-ready output, predictable naming, and changes that are versioned and reviewable. The _ASK TECHNOLOGY S.A.S._ (_ASKIT_) system is the example company that shows every rule applied; its values, compositions and style choices are one brand's result, not a template.
 
 ## Scope
 
-Every brand built with this skill is a Colombian company, so the formats for money, dates, time and phones and the legal references (_Cámara de Comercio_, _DIAN_) are fixed. The form of address, the number of brand colors and every identity value come from each brand's intake; a new brand reuses the method and structure of _ASKIT_, never its values.
+Every brand built with this skill is a Colombian company, so the formats for money, dates, time and phones and the legal references (_Cámara de Comercio_, _DIAN_) are fixed. The form of address, the number of brand colors and every identity value come from each brand's intake; a new brand reuses the method and structure of _ASKIT_, never its values, and designs its own compositions and style choices (slogan form, graphic devices, piece layouts, component shapes, elevation, color treatment, weights and states) from alternatives.
 
 ## When to Apply
 
@@ -64,7 +64,7 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 - `scope-brand-not-product` - A brand design system defines how every piece derived from a company brand must look; it is not a website, an app or a slide deck
 - `scope-templates-only` - The system stores templates with sample data; pieces personalized for a person, client or project are derived designs
 - `scope-brand-intake` - Gather the identity, palette, logo, slogan, typeface and form of address from official sources and the user before designing, and never invent missing brand data
-- `scope-alternatives-first` - For every new or redesigned communication piece or graphic device, show several distinct rendered alternatives, let the user choose, then implement only the chosen one
+- `scope-alternatives-first` - For every new or redesigned communication piece, graphic device or composed slogan form, show several distinct rendered alternatives, let the user choose, then implement only the chosen one
 - `scope-user-choice-flag-conflicts` - Grant the user's explicit design choices, but stop to flag any conflict with the system rules or with contrast before applying them
 - `scope-report-changes` - After each published change, state the version, what changed and exactly which overview sections and files the user must review word by word
 - `scope-answer-style` - Reply in short Spanish prose, avoid long lists, and put the question as a subtitle when answering direct questions
@@ -78,7 +78,7 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 
 ### 3. Color (CRITICAL)
 
-- `color-tailwind-scales` - The palette is 50–950 scales with a DEFAULT step (primary, secondary and any additional brand scales, plus Tailwind status and neutral scales) plus white, used as flat tones, and nothing outside them
+- `color-tailwind-scales` - The palette is 50–950 scales with a DEFAULT step (primary, secondary and any additional brand scales, plus Tailwind status and neutral scales) plus white, with the color treatment the brand chose, and nothing outside them
 - `color-text-on-light` - All text on white uses the darkest secondary step; supporting text uses secondary-600 or, at minimum, the lightest step that measures 4.5:1; tinted backgrounds follow color-50-950-convention
 - `color-50-950-convention` - In every scale, a -50 background takes -950 text and a -950 background takes -50 text; lower emphasis moves two steps toward the background; on secondary-800 and -900 blocks, text is white and lower emphasis secondary-200
 - `color-brand-fill-only` - When the main brand color fails text contrast on light backgrounds, it is a fill there (buttons, tags, bands, squares), never text or an icon; text on it is the tone that passes the measured contrast
@@ -88,7 +88,7 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 
 ### 4. Surfaces and States (CRITICAL)
 
-- `surf-no-shadows` - No shadow of any kind is used; every surface that needs separation gets a 1px border
+- `surf-no-shadows` - Each brand chooses with the user how surfaces separate (borders, shadows or both) and applies that one style to every surface; the reference uses borders and no shadows
 - `surf-tinted-border-200` - A piece with a -50 or -100 background has a border of the same scale at step 200, including its inner dividers
 - `surf-neutral-borders` - Pieces on white and every form control use neutral borders at fixed steps; controls stay neutral even on colored fills
 - `surf-interaction-states` - Focus, hover and disabled states are system-wide constants, not per-component inventions
@@ -97,8 +97,8 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 
 - `brand-logo-variants` - The logo ships as a primary lockup and a symbol in only the color variants that catalog pieces use, with text outlined, plus the favicon, app icons and manifest when the brand has a website or app
 - `brand-logo-size-protection` - The logo keeps a clear space of 2X, never goes below its minimum screen and print sizes, and is never distorted, rotated or placed on the brand color
-- `brand-graphic-devices` - Brand graphics (pattern, progression, scaled slogan) come from a logo feature, keep that feature's corners, never sit behind text, and only one is used per piece
-- `brand-slogan-form` - The slogan keeps its exact wording, composed in two sizes at a 2–2.5 ratio and closed by a square brand-color dot where it works as a graphic, and as plain text with no period everywhere else
+- `brand-graphic-devices` - Each brand's graphic devices are chosen with the user from alternatives, documented in their own component files, never sit behind text, and only one is used per piece
+- `brand-slogan-form` - The slogan keeps its exact wording; its composed form is designed for each brand from alternatives and fixed in the `slogan` component, and everywhere else it is plain text
 - `brand-imagery` - Photographs and illustrations follow documented selection criteria, record their source and license, and are named in BEM
 
 ### 6. Print Production (CRITICAL)
@@ -111,12 +111,12 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 
 ### 7. Foundations (HIGH)
 
-- `found-single-typeface` - One open-licensed family by default (a second one for headings only when the brand defines it) covers headings, text and interface, in weights 400, 500 and 600, shipped as local WOFF2 files
+- `found-single-typeface` - One open-licensed family by default (a second one for headings only when the brand defines it) covers headings, text and interface, in a fixed set of weights chosen with the user, shipped as local WOFF2 files
 - `found-type-roles` - Text uses a fixed set of roles (display to h5, lead, body, body-sm, label, caption, overline) on the Tailwind CSS size scale, with headings stepping down on mobile
 - `found-single-light-theme` - The system has a single light theme by default, with dark surfaces only as contrast blocks inside it; a dark theme is added only when the user asks for it
-- `found-spacing-radius` - Spacing uses the whole 4px steps of the Tailwind CSS scale and each radius step has an assigned use; brand graphics take the corner of the logo feature they derive from
+- `found-spacing-radius` - Spacing uses the whole 4px steps of the Tailwind CSS scale with fixed assignments, and each brand assigns its radius steps to components and graphics with the user
 - `found-grid-breakpoints-motion` - Layout follows the Tailwind CSS mobile-first breakpoints and a 4/8/12-column grid, and motion uses three durations that respect reduced motion
-- `found-tailwind-theme` - A theme file for Tailwind CSS v4.3 loads the local fonts, replaces the default palette with the system scales and disables shadows
+- `found-tailwind-theme` - A theme file for Tailwind CSS v4.3 loads the local fonts, replaces the default palette with the system scales and keeps only the shadows the brand chose
 
 ### 8. Writing and Voice (HIGH)
 
@@ -156,7 +156,7 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 
 ### 13. Reference Implementation (MEDIUM)
 
-- `ref-askit` - The ASK TECHNOLOGY S.A.S. (ASKIT) system is the worked example of every rule; reuse its structure for new brands and its values only for ASKIT
+- `ref-askit` - The ASK TECHNOLOGY S.A.S. (ASKIT) system is the example company of every rule; reuse its method and structure for new brands, never its values, compositions or style choices
 
 ## How to Use
 

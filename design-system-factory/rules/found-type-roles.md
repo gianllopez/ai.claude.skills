@@ -11,7 +11,7 @@ tags: typography, scale, roles, responsive
 
 **Guidelines:**
 
-1. Roles: `display` `text-6xl`, `h1` `text-5xl`, `h2` `text-4xl`, `h3` `text-3xl`, `h4` `text-2xl`, `h5` `text-xl` (all 600), `lead` `text-lg`, `body` `text-base`, `body-sm` `text-sm`, `label` `text-sm font-medium`, `caption` `text-xs`, `overline` `text-xs font-medium tracking-widest uppercase`
+1. Roles: `display` `text-6xl`, `h1` `text-5xl`, `h2` `text-4xl`, `h3` `text-3xl`, `h4` `text-2xl`, `h5` `text-xl` (all in the heading weight of `found-single-typeface`), `lead` `text-lg`, `body` `text-base`, `body-sm` `text-sm`, `label` `text-sm` in the label weight, `caption` `text-xs`, `overline` `text-xs tracking-widest uppercase` in the label weight
 2. On screen, the 4px grid applies to line heights, which are all multiples of 4 in the _Tailwind CSS_ scale; font sizes keep the _Tailwind CSS_ values (including `text-sm` 14px, `text-lg` 18px and `text-3xl` 30px)
 3. Below `md`, `display` to `h3` drop two steps; `h4` and `h5` stay
 4. Print uses points on the 4px grid (4px = 3pt, so multiples of 3): 12pt body and tables, 9pt notes, footers and senders

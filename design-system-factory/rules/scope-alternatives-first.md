@@ -1,7 +1,7 @@
 ---
 title: Propose Rendered Alternatives Before Building
 impact: HIGH
-description: For every new or redesigned communication piece or graphic device, show several distinct rendered alternatives, let the user choose, then implement only the chosen one
+description: For every new or redesigned communication piece, graphic device or composed slogan form, show several distinct rendered alternatives, let the user choose, then implement only the chosen one
 tags: process, alternatives, review, decisions
 ---
 
@@ -11,7 +11,7 @@ tags: process, alternatives, review, decisions
 
 **Guidelines:**
 
-1. Applies to communication pieces and graphic devices; interface components follow the rules directly
+1. Applies to communication pieces, graphic devices and the composed form of the slogan; interface components follow the rules directly
 2. Render three or four alternatives that differ in concept, not only in color or size, at real proportions and with real brand assets
 3. Aim for designs innovative enough to stand out without exaggeration; when the user rejects a round, the next round must be genuinely different
 4. Label each option with a letter and a short name (A · Pie como la hoja carta) and state its trade-off in one line

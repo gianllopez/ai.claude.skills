@@ -15,8 +15,8 @@ tags: charts, data visualization, color, labels
 2. For another brand, build the order the same way: brand scales first (`primary`, then `tertiary`…), alternating hue and lightness so neighboring series differ, each ≥ 3:1 on `white`; status scales enter only to complete five series
 3. With more than five series, keep the four largest and group the rest as "Otros", drawn as the fifth series (`chart-5`); intensity scales use `primary-100` to `primary-900`
 4. Label series on the chart; the legend is only support
-5. Axes and grid `secondary-200`; labels `secondary-600` `text-xs`; values 12px 500 `secondary-950`
-6. Columns and bars start at zero, square corners; deltas use `success-700`/`error-700` with a sign
+5. Axes and grid `secondary-200`; labels `secondary-600` `text-xs`; values 12px in the label weight, `secondary-950`
+6. Columns and bars start at zero, with the corner style of the brand's radius assignment (reference: _ASKIT_ square corners); deltas use `success-700`/`error-700` with a sign
 7. Title states the conclusion, subtitle the measure and unit, caption the source
 
 **Incorrect (default library colors and no source):**

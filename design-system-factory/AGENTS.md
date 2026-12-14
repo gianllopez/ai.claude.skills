@@ -1,6 +1,6 @@
 # Design System Factory
 
-**Version 1.1.0**  
+**Version 1.2.0**  
 _Gian López_  
 _December 2026_
 
@@ -42,14 +42,14 @@ Standard for creating, extending and auditing a company's brand design system: p
    - [3.6 Measure Contrast Before Choosing a Pair](#36-measure-contrast-before-choosing-a-pair)
    - [3.7 Print With the Palette Sheet CMYK Values](#37-print-with-the-palette-sheet-cmyk-values)
 4. [Surfaces and States](#4-surfaces-and-states) — `CRITICAL`
-   - [4.1 Separate Surfaces With Borders, Never Shadows](#41-separate-surfaces-with-borders-never-shadows)
+   - [4.1 Choose One Elevation Style per Brand](#41-choose-one-elevation-style-per-brand)
    - [4.2 Border Tinted Pieces With Their Own Scale at 200](#42-border-tinted-pieces-with-their-own-scale-at-200)
    - [4.3 Use the Neutral Scale for Borders on White and for Controls](#43-use-the-neutral-scale-for-borders-on-white-and-for-controls)
    - [4.4 Define One Focus Ring and Fixed Hover and Disabled States](#44-define-one-focus-ring-and-fixed-hover-and-disabled-states)
 5. [Brand Assets](#5-brand-assets) — `CRITICAL`
    - [5.1 Ship Only the Logo Variants in Use](#51-ship-only-the-logo-variants-in-use)
    - [5.2 Respect Logo Minimum Sizes, Clear Space and Misuse Rules](#52-respect-logo-minimum-sizes-clear-space-and-misuse-rules)
-   - [5.3 Derive Graphic Devices From the Logo, One per Piece](#53-derive-graphic-devices-from-the-logo-one-per-piece)
+   - [5.3 Design Graphic Devices per Brand, One per Piece](#53-design-graphic-devices-per-brand-one-per-piece)
    - [5.4 Set the Slogan in Its Fixed Form](#54-set-the-slogan-in-its-fixed-form)
    - [5.5 Choose Licensed Imagery With Written Criteria](#55-choose-licensed-imagery-with-written-criteria)
 6. [Print Production](#6-print-production) — `CRITICAL`
@@ -59,7 +59,7 @@ Standard for creating, extending and auditing a company's brand design system: p
    - [6.4 Generate Print Files Reproducibly](#64-generate-print-files-reproducibly)
    - [6.5 Mark Die-Cut and Reference Zones Without Printing Them](#65-mark-die-cut-and-reference-zones-without-printing-them)
 7. [Foundations](#7-foundations) — `HIGH`
-   - [7.1 Use One Typeface by Default, in Three Weights](#71-use-one-typeface-by-default-in-three-weights)
+   - [7.1 Use One Typeface by Default, in a Fixed Set of Weights](#71-use-one-typeface-by-default-in-a-fixed-set-of-weights)
    - [7.2 Map Text to Named Roles](#72-map-text-to-named-roles)
    - [7.3 Ship One Light Theme by Default](#73-ship-one-light-theme-by-default)
    - [7.4 Use the Spacing and Radius Scales With Fixed Assignments](#74-use-the-spacing-and-radius-scales-with-fixed-assignments)
@@ -200,7 +200,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 **Guidelines:**
 
-1. Applies to communication pieces and graphic devices; interface components follow the rules directly
+1. Applies to communication pieces, graphic devices and the composed form of the slogan; interface components follow the rules directly
 2. Render three or four alternatives that differ in concept, not only in color or size, at real proportions and with real brand assets
 3. Aim for designs innovative enough to stand out without exaggeration; when the user rejects a round, the next round must be genuinely different
 4. Label each option with a letter and a short name (A · Pie como la hoja carta) and state its trade-off in one line
@@ -453,10 +453,10 @@ Reference: [BEM naming](https://getbem.com/naming/)
 5. `neutral` (`gray`) for borders on `white`, `DEFAULT` `neutral-200`; plus `white`
 6. When a status scale is confusable with a brand color, replace it with the nearest _Tailwind CSS_ scale that is not and record the change (reference: orange brand → warning `yellow`, never `amber` or `orange`); when no clear alternative exists, tell the user
 7. Chart colors (`chart-1` … `chart-5`) are aliases of palette tones, never new colors
-8. Color is flat: no gradients and no semi-transparent tones (such as `primary-500/10`), except the gradients the brand defines (reference: _ASKIT_, only in the logo files) and the modal backdrop (see `surf-no-shadows`)
+8. Color treatment chosen with the user: whether gradients or semi-transparent tones (such as `primary-500/10`) are used, and where; every other surface stays flat (reference: _ASKIT_ is flat, with gradients only in the logo files and transparency only in the modal backdrop, see `surf-no-shadows`)
 9. Base the whole system on _Tailwind CSS_ v4.3 scales and names (text sizes, spacing, radius, breakpoints) and ship a theme file that replaces the default palette
 
-**Incorrect (loose values and a gradient):**
+**Incorrect (loose values, and a gradient the brand did not choose):**
 
 ```css
 .badge {
@@ -697,26 +697,30 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 ## 4. Surfaces and States
 
-### 4.1 Separate Surfaces With Borders, Never Shadows
+### 4.1 Choose One Elevation Style per Brand
 
-**Impact (CRITICAL):** Shadows disappear in print, render differently per screen and conflict with the flat language of the brand.
+**Impact (CRITICAL):** Borders on some surfaces and shadows on others make the system look improvised; one elevation style, chosen once, keeps every surface related.
 
 **Guidelines:**
 
-1. No `box-shadow`, `drop-shadow`, `text-shadow` or inset shadows, including on overlays (menus, modals, toasts); _Tailwind CSS_ `ring-*` utilities are shadows too, so use `outline-*` (see `surf-interaction-states`)
-2. Every card, menu, modal, table, tooltip and toast has a 1px border
-3. Modals and side panels sit on a backdrop of `secondary-950` at 50 % opacity
-4. The logo never gets shadows or effects either
+1. Choose the elevation style with the user from alternatives: borders, shadows or a defined mix (reference: _ASKIT_ uses no `box-shadow`, `drop-shadow`, `text-shadow`, inset shadow or _Tailwind CSS_ `ring-*` utility, and a 1px border on every card, menu, modal, table, tooltip and toast)
+2. Apply the chosen style to every surface that needs separation, never one style per component; wherever it uses borders, their tones follow `surf-tinted-border-200` and `surf-neutral-borders`, and form controls keep their border in any style
+3. Shadows do not reproduce in print: printed pieces separate surfaces with borders or fills
+4. Modals and side panels sit on a backdrop of `secondary-950` at 50 % opacity
+5. The logo never gets shadows or effects
 
-**Incorrect (shadow for elevation):**
+**Incorrect (borders on one surface, shadows on another):**
 
 ```css
 .menu {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
+.modal {
+  border: 1px solid var(--neutral-200);
+}
 ```
 
-**Correct (border for separation):**
+**Correct (_ASKIT_ reference: one style, borders only):**
 
 ```css
 .menu {
@@ -814,9 +818,9 @@ Reference: [WCAG 2.2 non-text contrast](https://www.w3.org/TR/WCAG22/#non-text-c
 
 **Guidelines:**
 
-1. Focus: one ring, `outline: 2px solid secondary-800` with `outline-offset: 2px`; on `secondary-800`, `secondary-900` or `secondary-950` surfaces the ring is `primary-500`
-2. Hover: filled elements go one step lighter (`primary-500` → `primary-400`); transparent or `white` elements take `secondary-100`, and `secondary-700` on dark surfaces; hover styles go inside `@media (hover: hover)` so they do not stick on touch screens
-3. Disabled: background `secondary-100`, text `secondary-400`, border `neutral-300` (`neutral-200` on buttons)
+1. Focus: one ring for the whole system, chosen with the user, at least 2px and 3:1 against its background (see `color-measure-contrast`), with a second tone for dark surfaces (reference: _ASKIT_ `outline: 2px solid secondary-800` with `outline-offset: 2px`, and `primary-500` on `secondary-800`, `secondary-900` or `secondary-950`)
+2. Hover: one treatment per kind of element, chosen with the user (reference: _ASKIT_ filled elements one step lighter, `primary-500` → `primary-400`; transparent or `white` elements `secondary-100`, and `secondary-700` on dark surfaces); hover styles go inside `@media (hover: hover)` so they do not stick on touch screens
+3. Disabled: one treatment chosen with the user (reference: _ASKIT_ background `secondary-100`, text `secondary-400`, border `neutral-300`, `neutral-200` on buttons)
 4. Never remove the outline without replacing it
 
 **Incorrect (removed outline):**
@@ -857,7 +861,7 @@ Reference: [WCAG 2.2 focus visible](https://www.w3.org/TR/WCAG22/#focus-visible)
 **Guidelines:**
 
 1. Two forms: `logo__primary--*` (full logo, default) and `logo__symbol--*` (symbol only: favicon, app icon, avatar, small marks)
-2. Color modifiers to choose from: `--gradient` (light backgrounds, default), `--gradient-negative` (dark backgrounds, primary only), `--flat` (solid brand colors, small sizes and print), `--negative` (all white), `--black` (one-ink print)
+2. Color modifiers name how each variant is colored, in English kebab-case, and are defined from the brand's own logo (reference: _ASKIT_ `--gradient` for light backgrounds and the default, `--gradient-negative` for dark backgrounds, primary only, `--flat` for solid brand colors, small sizes and print, `--negative` all white, `--black` one-ink print)
 3. Ship a variant only when it is in use: a piece of the catalog (see `comp-catalog`) places it, or, for the favicon, the app icons and the `site.webmanifest`, the brand has a website or an app
 4. When a piece starts needing a variant, generate it then from the original vectors; when no piece uses a variant anymore, remove it (see `gov-versioning`, `gov-assets-registry`)
 5. Text converted to outlines; never retyped with the font
@@ -898,7 +902,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 **Guidelines:**
 
 1. Clear space: 2X on every side, where X is a defined logo measure (reference: the width of the square dot of the "i")
-2. Minimums (reference): primary 24px on screen and 8 mm printed; symbol 16px and 5 mm; below the primary minimum, use the symbol
+2. Minimums defined for each brand from its logo (reference: _ASKIT_ primary 24px on screen and 8 mm printed; symbol 16px and 5 mm); below the primary minimum, use the symbol
 3. Check every component: any logo element below the minimum is a defect (reference: `report__symbol` raised from 12pt, 4.2 mm, to 15pt, 5.3 mm)
 4. Never distort, rotate, separate or reorder parts, add shadows or effects, retype the text, or place it on `primary-500`
 
@@ -923,19 +927,19 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq1W)
 
-### 5.3 Derive Graphic Devices From the Logo, One per Piece
+### 5.3 Design Graphic Devices per Brand, One per Piece
 
-**Impact (HIGH):** Stacking devices turns pieces into collages; inventing unrelated shapes weakens the link with the logo.
+**Impact (HIGH):** Stacking devices turns pieces into collages, and devices copied from another brand make two systems look like one.
 
 **Guidelines:**
 
-1. Derive each device from one logo feature and the brand promise (reference: the square dot of the "i" and "Innovación local, impacto global")
-2. Pattern (reference): 16px `primary-500` squares every 48px, in corners or bands, on `white` or `secondary-800`
-3. Progression (reference): seven `primary-500` squares, each 1.5× the previous, gap 0.7× its own side, bottom-aligned, the last one cut by the edge; unit set by `--progression-unit`
-4. Scaled slogan (reference): the slogan set large as the main graphic of the piece, in the form of `brand-slogan-form`; the slogan at text size (footer, signature, card back) is copy, not a device
-5. One device per piece; never combined with another device; never on photographs or on `primary-500`; corners from the logo feature (see `found-spacing-radius`; reference: `radius-none`)
+1. Each brand gets its own devices, chosen with the user from alternatives (see `scope-alternatives-first`): derived from the logo, taken from material the brand already uses, or created for it; another brand's devices are never a default (reference: _ASKIT_ derives them from the square dot of the "i" and "Innovación local, impacto global")
+2. Pattern (reference: _ASKIT_): 16px `primary-500` squares every 48px, in corners or bands, on `white` or `secondary-800`
+3. Progression (reference: _ASKIT_): seven `primary-500` squares, each 1.5× the previous, gap 0.7× its own side, bottom-aligned, the last one cut by the edge; unit set by `--progression-unit`
+4. Scaled slogan (reference: _ASKIT_): the slogan set large as the main graphic of the piece, in the form of `brand-slogan-form`; the slogan at text size (footer, signature, card back) is copy, not a device
+5. One device per piece; never combined with another device; never on photographs or on a background of its own tone; its corner style is recorded in its component file (see `found-spacing-radius`; reference: _ASKIT_ `radius-none`)
 6. Never place text over a device; text and device occupy separate areas of the piece
-7. Each device gets its own component file (`pattern`, `progression`, `slogan`) even when few pieces use it, because derived designs need its exact construction
+7. Each device gets its own component file (reference: _ASKIT_ `pattern`, `progression`, `slogan`) even when few pieces use it, because derived designs need its exact construction
 
 **Incorrect (two devices and text on the pattern):**
 
@@ -949,7 +953,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 </section>
 ```
 
-**Correct (one device, clear of text):**
+**Correct (_ASKIT_ reference: one device, clear of text):**
 
 ```html
 <section class="businesscard businesscard--back">
@@ -965,27 +969,38 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 ### 5.4 Set the Slogan in Its Fixed Form
 
-**Impact (HIGH):** Slogans rewritten per piece ("Innovación local e impacto global.") stop being a brand asset.
+**Impact (HIGH):** Slogans rewritten per piece ("Innovación local e impacto global.") stop being a brand asset, and a composed form copied from another brand makes two systems look like one.
 
 **Guidelines:**
 
-1. Composed form: split the slogan at its natural pause into a lead line, small in `secondary-600`, and a main line, 2–2.5× larger in 600 `secondary-950` (reference: "Innovación local," / "impacto global"); a slogan with no natural pause is set as a single main line
-2. In the composed form, a `primary-500` square of 0.2em replaces the final period
-3. Plain-text form: the size of the surrounding text, on one line or broken at the natural pause, with no period and no square (footer, email signature, business card back, the system's `Cover`)
-4. Use the composed form when the slogan stands as a graphic element of the piece (the scaled slogan of `brand-graphic-devices`, stationery footers) and the plain-text form everywhere else
-5. Sizes through `--slogan-lead` and `--slogan-main`; on `secondary-800` use `slogan--negative` (`secondary-200` and `white`)
-6. Left aligned; in print the lead line never goes below 9pt (12px, on the 4px scale)
+1. Wording: the slogan keeps its exact wording, punctuation included, in every form; it is never rephrased or shortened
+2. Two forms: the composed form where the slogan stands as a graphic element of the piece (the scaled slogan of `brand-graphic-devices`, stationery footers), and the plain-text form, at the size of the surrounding text, everywhere else (footer, email signature, business card back, the system's `Cover`)
+3. The composed form is designed from scratch for each brand: propose distinct alternatives (see `scope-alternatives-first`) and implement the one the user chooses; the reference construction is one brand's result, never a default or a starting point
+4. Record the chosen construction in the `slogan` component file (lines, sizes, weights, tones and any accent), with its sizes as custom properties and a negative variant for dark backgrounds
+5. Tones come from the palette with measured contrast (see `color-measure-contrast`), and in print no part of the slogan goes below 9pt (see `print-minimum-sizes`)
 
-**Incorrect (rewritten slogan with a period):**
+**Incorrect (rewritten slogan and added punctuation, and another brand's construction copied without alternatives):**
 
 ```html
 <p class="footer__slogan">Innovación local, impacto global.</p>
 <p style="font-size:18px">Innovación local e impacto global</p>
 ```
 
-**Correct (fixed form):**
+```text
+New brand, slogan "Sabor que se comparte": set straight away as a small lead line "Sabor que"
+and a 2.5× main line "se comparte" closed by a primary-500 square, the ASKIT construction,
+with no alternatives shown
+```
+
+**Correct (each brand's own form, chosen from alternatives and recorded in its component):**
+
+```text
+Alternatives for the composed form: A · Palabra resaltada, B · Dos líneas con acento,
+C · Bloque en mayúsculas → the user chooses A → construction recorded in components/slogan/README.md
+```
 
 ```html
+<!-- ASKIT's chosen form: one brand's result, not a template -->
 <p class="slogan letter__slogan">
   <span class="slogan__lead">Innovación local,</span>
   <span class="slogan__main"
@@ -1005,7 +1020,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 1. Write criteria tied to the brand (reference: real people working, natural light, local context; avoid hands on keyboards, unreadable code, handshakes)
 2. Natural color, no filters; text over photos goes in a dark band or with the negative logo on a dark area
-3. Illustrations flat and geometric; vector files recolored to the brand gray with brand-color accents; no gradients
+3. Illustration style chosen with the user from alternatives and written into the criteria (reference: _ASKIT_ flat and geometric, recolored to the brand gray with brand-color accents, no gradients); vector files use only palette tones
 4. Store the source link and license with each file; name it `image__<topic>--width_<px>.jpg`
 
 **Incorrect (unrecorded cliché):**
@@ -1061,8 +1076,8 @@ Reference: [Bleed (printing)](<https://en.wikipedia.org/wiki/Bleed_(printing)>)
 **Guidelines:**
 
 1. Sizes in multiples of 3pt (4px = 3pt): 9pt for footers, notes and senders; 12pt for body and tables
-2. Business card: name 12pt; role and contact data 9pt, with the address split in two lines (street; city and country); slogan 9pt
-3. Logo ≥ 8 mm high printed; symbol ≥ 5 mm
+2. Business card: sizes and data layout chosen with the user, never below 9pt (reference: _ASKIT_ name 12pt; role and contact data 9pt, with the address split in two lines, street and then city and country; slogan 9pt)
+3. Printed logo and symbol never below the minimums the brand defines (see `brand-logo-size-protection`; reference: _ASKIT_ logo 8 mm, symbol 5 mm)
 4. Write sizes in `pt` and `mm` at real size (see `print-real-size`) and check them before publishing
 
 **Incorrect (small print):**
@@ -1206,7 +1221,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 ## 7. Foundations
 
-### 7.1 Use One Typeface by Default, in Three Weights
+### 7.1 Use One Typeface by Default, in a Fixed Set of Weights
 
 **Impact (HIGH):** Several families or weights dilute the brand and inflate files; a font loaded only from a third-party CDN breaks offline, in PDFs and in strict environments.
 
@@ -1214,7 +1229,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 1. Choose one family with an open license (_OFL_) and record its source and license
 2. One family by default; a second one only when the brand defines it, for headings, with the same weights and file rules
-3. Weights: 400 running text, 500 labels, buttons and navigation, 600 headings; no others
+3. Weights: a fixed set chosen with the user, one weight per use (running text; labels, buttons and navigation; headings), and no others (reference: _ASKIT_ 400, 500 and 600)
 4. Ship local files named in _BEM_ (`fonts/font__<family>--<weight>.woff2`) and embed them in print PDFs
 5. Email and other restricted contexts declare a fallback stack (`<Family>, Arial, sans-serif`)
 
@@ -1250,7 +1265,7 @@ Reference: [Lexend on Google Fonts](https://fonts.google.com/specimen/Lexend)
 
 **Guidelines:**
 
-1. Roles: `display` `text-6xl`, `h1` `text-5xl`, `h2` `text-4xl`, `h3` `text-3xl`, `h4` `text-2xl`, `h5` `text-xl` (all 600), `lead` `text-lg`, `body` `text-base`, `body-sm` `text-sm`, `label` `text-sm font-medium`, `caption` `text-xs`, `overline` `text-xs font-medium tracking-widest uppercase`
+1. Roles: `display` `text-6xl`, `h1` `text-5xl`, `h2` `text-4xl`, `h3` `text-3xl`, `h4` `text-2xl`, `h5` `text-xl` (all in the heading weight of `found-single-typeface`), `lead` `text-lg`, `body` `text-base`, `body-sm` `text-sm`, `label` `text-sm` in the label weight, `caption` `text-xs`, `overline` `text-xs tracking-widest uppercase` in the label weight
 2. On screen, the 4px grid applies to line heights, which are all multiples of 4 in the _Tailwind CSS_ scale; font sizes keep the _Tailwind CSS_ values (including `text-sm` 14px, `text-lg` 18px and `text-3xl` 30px)
 3. Below `md`, `display` to `h3` drop two steps; `h4` and `h5` stay
 4. Print uses points on the 4px grid (4px = 3pt, so multiples of 3): 12pt body and tables, 9pt notes, footers and senders
@@ -1315,8 +1330,8 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 **Guidelines:**
 
 1. Spacing: multiples of 4px, only whole steps (`spacing-1`, `spacing-2`, `spacing-3`…); half steps (`0.5`, `1.5`, `2.5`, `3.5`) break the 4px grid; `spacing-1`/`2` icon gaps, `spacing-4` inside controls, `spacing-6` inside cards, `spacing-8` between blocks, `spacing-16`/`24` between sections
-2. Radius: `sm` checkboxes; `lg` buttons, fields, icon boxes, menu options, tooltips, skeletons; `xl` alerts, menus, tables, toasts; `2xl` cards, panels; `3xl` modals; `full` pills, avatars, switches, counters; `md` (6px) is not used because it breaks the 4px grid
-3. Patterns and brand graphics take the corner of the logo feature they derive from (reference: `radius-none` in _ASKIT_, from the square dot)
+2. Radius: each brand assigns one radius step to each kind of component, chosen with the user (reference: _ASKIT_ `sm` checkboxes; `lg` buttons, fields, icon boxes, menu options, tooltips, skeletons; `xl` alerts, menus, tables, toasts; `2xl` cards, panels; `3xl` modals; `full` pills, avatars, switches, counters); `md` (6px) is not used because it breaks the 4px grid
+3. Patterns and brand graphics keep the corner style recorded in their component file (reference: `radius-none` in _ASKIT_, from the square dot)
 4. No values outside the scales
 
 **Incorrect (arbitrary values):**
@@ -1396,7 +1411,7 @@ Reference: [Tailwind CSS responsive design](https://tailwindcss.com/docs/respons
 1. `code/tailwind__theme.css` with `@theme { --color-*: initial; … }` and only the system scales, `white` and `chart-1` … `chart-5`
 2. Keep text sizes, spacing, radius and breakpoints as _Tailwind CSS_ ships them
 3. Set `--font-sans` to the brand family, with `@font-face` pointing at the local files of `found-single-typeface`; a second family, when the brand defines one, as `--font-heading`
-4. Reset `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*` and `--text-shadow-*`
+4. Reset `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*` and `--text-shadow-*`, then define only the shadows of the elevation style the brand chose (see `surf-no-shadows`; reference: _ASKIT_ defines none)
 5. With _Tailwind CSS_, projects load only the theme and build each component from the _Tailwind CSS_ equivalent in its component file; they do not load `components/bundle.css`
 6. Without _Tailwind CSS_, projects load `tokens.css` and `components/bundle.css`
 
@@ -1818,8 +1833,8 @@ Reference: [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 2. For another brand, build the order the same way: brand scales first (`primary`, then `tertiary`…), alternating hue and lightness so neighboring series differ, each ≥ 3:1 on `white`; status scales enter only to complete five series
 3. With more than five series, keep the four largest and group the rest as "Otros", drawn as the fifth series (`chart-5`); intensity scales use `primary-100` to `primary-900`
 4. Label series on the chart; the legend is only support
-5. Axes and grid `secondary-200`; labels `secondary-600` `text-xs`; values 12px 500 `secondary-950`
-6. Columns and bars start at zero, square corners; deltas use `success-700`/`error-700` with a sign
+5. Axes and grid `secondary-200`; labels `secondary-600` `text-xs`; values 12px in the label weight, `secondary-950`
+6. Columns and bars start at zero, with the corner style of the brand's radius assignment (reference: _ASKIT_ square corners); deltas use `success-700`/`error-700` with a sign
 7. Title states the conclusion, subtitle the measure and unit, caption the source
 
 **Incorrect (default library colors and no source):**
@@ -1884,7 +1899,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 1. Legal documents (`quote`, `invoice`, contracts, email footer of marketing mail): legal name, tax ID and full address always
 2. The subset for each non-legal piece is chosen with the user (reference: _ASKIT_ business card and envelope with full address; letter with only phone and email, one per line, linked (`tel:`, `mailto:`); folder with phone, email and website)
-3. Order: legal name first in 600 `secondary-950`, then data in 400 `secondary-500` (`secondary-600` where the piece needs more weight)
+3. Order, weights and tones chosen with the user and kept the same on every piece (reference: _ASKIT_ legal name first in 600 `secondary-950`, then data in 400 `secondary-500`, `secondary-600` where the piece needs more weight)
 4. Each piece shows its own subset, but every value comes from the identity table (see `scope-brand-intake`); never retype a value in a piece
 5. Personal data (name, role, personal email) appears only as sample data in templates
 
@@ -1922,8 +1937,8 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 1. The letterhead layout is chosen with the user (reference: _ASKIT_ letterhead without a rule, logo left, data right, one datum per line, slogan at the foot of the first page only); following pages show only logo and page number
 2. Quote: number `COT-<year>-<number>` (`COT-2026-014`), date and validity, client, items with quantity, unit and total, subtotal, VAT and total in COP, payment terms, notes
 3. Invoice: the graphic representation only; the legal block (CUFE, resolution, numbering range, QR) is filled by the authorized provider and the template never invents it
-4. Report pages: header with document title and symbol (≥ 5 mm printed), conclusion titles, figures with sources, callouts for client decisions, footer with legal name 600 and page number
-5. Margins 72pt (2.54 cm) on letter and A4, on the 4px grid (4px = 3pt)
+4. Report pages: conclusion titles, figures with sources, callouts for client decisions, and a header and footer carrying the document title, the brand and the page number in a composition chosen with the user (reference: _ASKIT_ header with title and symbol, ≥ 5 mm printed, and footer with legal name 600 and page number)
+5. Margins chosen with the user, on the 4px grid (4px = 3pt) (reference: _ASKIT_ 72pt, 2.54 cm, on letter and A4)
 
 **Incorrect (invented fiscal data):**
 
@@ -1960,7 +1975,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 1. Markup as `<table role="presentation">` with inline styles and hex values of the palette tones
 2. Logo as a hosted PNG at least 2× the displayed size (`--width_480` shown at 120px; symbol `--width_112` shown at 56px)
 3. Font stack `<Family>, Arial, sans-serif`; check the piece in _Arial_, which most clients show; buttons as table cells with background
-4. Signature: symbol, vertical separator, name, role, legal name, contact and slogan; no quotes, banners or inactive networks
+4. Signature: composition and content chosen with the user (reference: _ASKIT_ symbol, vertical separator, name, role, legal name, contact and slogan); no quotes, banners or inactive networks
 5. Newsletter: 600px fluid, one topic, one button, optional image with `alt`, footer with legal name, tax ID, address and unsubscribe link
 6. Check every piece in _Gmail_ and _Outlook_ dark mode (see `found-single-light-theme`)
 
@@ -1998,10 +2013,10 @@ Reference: [Can I email](https://www.caniemail.com/)
 
 **Guidelines:**
 
-1. Posts 1080 × 1080 and 1080 × 1920; logo top left; headline up to 8 words; margins 96px; in stories, nothing important in the top and bottom 252px
-2. Profile banners at the platform sizes checked on a stated date; slogan and website only, no logo; keep the profile-photo zone free
+1. Posts 1080 × 1080 and 1080 × 1920; headline up to 8 words; in stories, nothing important in the top and bottom 252px; logo position and margins chosen with the user (reference: _ASKIT_ logo top left, margins 96px)
+2. Profile banners at the platform sizes checked on a stated date, with content chosen with the user (reference: _ASKIT_ slogan and website only, no logo); keep the profile-photo zone free
 3. Slides 16:9 (960 × 540 scaled to 1920 × 1080): cover, interior, section, highlighted figure and closing slide with a call to action and contact data
-4. One idea per slide, up to 5 one-line bullets drawn from the logo feature of the graphic devices (reference: _ASKIT_ `primary-500` squares; see `brand-graphic-devices`), sections numbered 01, 02…
+4. One idea per slide, up to 5 one-line bullets; bullet marks and section numbering chosen with the user (reference: _ASKIT_ `primary-500` squares from its graphic devices, see `brand-graphic-devices`, and sections numbered 01, 02…)
 5. Besides `white` and the `secondary` scale (text and dark blocks), at most two brand scales per piece
 
 **Incorrect (crowded post):**
@@ -2010,7 +2025,7 @@ Reference: [Can I email](https://www.caniemail.com/)
 Post: 3 headlines, 2 logos, photo under the pattern, CTA in the bottom 120px of a story
 ```
 
-**Correct (templated post):**
+**Correct (_ASKIT_ reference post):**
 
 ```text
 Post: logo top left · pattern top right (light version) · headline ≤ 8 words · one supporting sentence · one CTA button
@@ -2087,14 +2102,14 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 ### 12.3 Run a Final Audit Before Closing the System
 
-**Impact (HIGH):** Small inconsistencies (an unused class, a lone modifier, a gray border on a tint, a slogan with a period) are invisible one by one and obvious together.
+**Impact (HIGH):** Small inconsistencies (an unused class, a lone modifier, a gray border on a tint, a slogan with changed punctuation) are invisible one by one and obvious together.
 
 **Guidelines:**
 
 1. Files: compare the published list with the local tree; every file is expected (platform files, sources, generated files)
 2. Assets: every index record is used (logo variants under the conditions of `brand-logo-variants`) and documented; blob count equals record count
 3. Classes: every class in the bundle appears in a preview, the script or a component file; every documented class exists; no lone modifiers; every component uses its own block
-4. Conventions: _BEM_ English names; Spanish docs; italic proper nouns; values as inline code; one form of address; no shadows; tinted borders at 200; neutral control borders; logo and print minimums; icons from the library or registered as custom; slogan form; templates only; 4px grid (whole spacing steps, no `radius-md`, print sizes in multiples of 3pt); measured contrast for every text and icon pair
+4. Conventions: _BEM_ English names; Spanish docs; italic proper nouns; values as inline code; one form of address; the elevation style the brand chose; tinted borders at 200; neutral control borders; logo and print minimums; icons from the library or registered as custom; slogan in the form recorded in its `slogan` component file; templates only; 4px grid (whole spacing steps, no `radius-md`, print sizes in multiples of 3pt); measured contrast for every text and icon pair
 5. Claims: every sentence in the overview that says "cada", "todos" or a count is checked against the files
 6. Fix, render the affected previews, publish one version and report findings, fixes and documented exceptions
 
@@ -2149,7 +2164,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 ### 13.1 Use ASKIT as the Resolved Reference
 
-**Impact (MEDIUM):** A worked example shortens every decision for a new brand, but copying its values into another brand produces a clone instead of a system.
+**Impact (MEDIUM):** A worked example shortens every decision for a new brand, but copying its values, compositions or style choices into another brand produces a clone instead of a system.
 
 **Guidelines:**
 
@@ -2158,7 +2173,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 3. Color: `primary` orange, `primary-500` `#FFA10B` (`C0 M37 Y96 K0`); `secondary` gray, `secondary-800` `#2A2A2A` (`K84`); status scales from _Tailwind CSS_ (warning `yellow`)
 4. Type: _Lexend_ 400/500/600; icons: _Reicon_ 1.2.5, `Outline` weight, only the icons the components use; base: _Tailwind CSS_ v4.3; one light theme; no shadows
 5. Chosen pieces: business card with the progression on a `secondary-800` back; envelope and letter with the scaled slogan (letter data above it, phone and email only); folder with the large slogan on the cover and square bullets on the pocket; digital documents with data in the letterhead, no rule, slogan at the foot
-6. For another brand (for example one using _Manrope_), keep the method, the scales and the rules; replace identity, palette values, typeface, logo, slogan and devices after intake
+6. For another brand (for example one using _Manrope_), keep the method, the scales and the measurable constraints (contrast, minimums, safe zones, naming, print, governance); replace identity, palette values, typeface, logo and slogan after intake, and design its own compositions and style choices (slogan form, graphic devices, piece layouts, component shapes, elevation, color treatment, weights and states) from alternatives, with those of _ASKIT_ as one example, never as a starting point
 
 **Incorrect (copying _ASKIT_ values into another brand):**
 

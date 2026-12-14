@@ -32,7 +32,7 @@ description: Index of all rules of the design-system-factory skill, grouped by s
 
 ## Surfaces and States
 
-- [Separate Surfaces With Borders, Never Shadows](./surf-no-shadows.md)
+- [Choose One Elevation Style per Brand](./surf-no-shadows.md)
 - [Border Tinted Pieces With Their Own Scale at 200](./surf-tinted-border-200.md)
 - [Use the Neutral Scale for Borders on White and for Controls](./surf-neutral-borders.md)
 - [Define One Focus Ring and Fixed Hover and Disabled States](./surf-interaction-states.md)
@@ -41,7 +41,7 @@ description: Index of all rules of the design-system-factory skill, grouped by s
 
 - [Ship Only the Logo Variants in Use](./brand-logo-variants.md)
 - [Respect Logo Minimum Sizes, Clear Space and Misuse Rules](./brand-logo-size-protection.md)
-- [Derive Graphic Devices From the Logo, One per Piece](./brand-graphic-devices.md)
+- [Design Graphic Devices per Brand, One per Piece](./brand-graphic-devices.md)
 - [Set the Slogan in Its Fixed Form](./brand-slogan-form.md)
 - [Choose Licensed Imagery With Written Criteria](./brand-imagery.md)
 
@@ -55,7 +55,7 @@ description: Index of all rules of the design-system-factory skill, grouped by s
 
 ## Foundations
 
-- [Use One Typeface by Default, in Three Weights](./found-single-typeface.md)
+- [Use One Typeface by Default, in a Fixed Set of Weights](./found-single-typeface.md)
 - [Map Text to Named Roles](./found-type-roles.md)
 - [Ship One Light Theme by Default](./found-single-light-theme.md)
 - [Use the Spacing and Radius Scales With Fixed Assignments](./found-spacing-radius.md)

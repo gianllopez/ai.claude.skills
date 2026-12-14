@@ -14,8 +14,8 @@ tags: documents, letterhead, quote, invoice, report
 1. The letterhead layout is chosen with the user (reference: _ASKIT_ letterhead without a rule, logo left, data right, one datum per line, slogan at the foot of the first page only); following pages show only logo and page number
 2. Quote: number `COT-<year>-<number>` (`COT-2026-014`), date and validity, client, items with quantity, unit and total, subtotal, VAT and total in COP, payment terms, notes
 3. Invoice: the graphic representation only; the legal block (CUFE, resolution, numbering range, QR) is filled by the authorized provider and the template never invents it
-4. Report pages: header with document title and symbol (≥ 5 mm printed), conclusion titles, figures with sources, callouts for client decisions, footer with legal name 600 and page number
-5. Margins 72pt (2.54 cm) on letter and A4, on the 4px grid (4px = 3pt)
+4. Report pages: conclusion titles, figures with sources, callouts for client decisions, and a header and footer carrying the document title, the brand and the page number in a composition chosen with the user (reference: _ASKIT_ header with title and symbol, ≥ 5 mm printed, and footer with legal name 600 and page number)
+5. Margins chosen with the user, on the 4px grid (4px = 3pt) (reference: _ASKIT_ 72pt, 2.54 cm, on letter and A4)
 
 **Incorrect (invented fiscal data):**
 

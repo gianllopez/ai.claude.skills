@@ -14,7 +14,7 @@ tags: email, signature, newsletter, html
 1. Markup as `<table role="presentation">` with inline styles and hex values of the palette tones
 2. Logo as a hosted PNG at least 2× the displayed size (`--width_480` shown at 120px; symbol `--width_112` shown at 56px)
 3. Font stack `<Family>, Arial, sans-serif`; check the piece in _Arial_, which most clients show; buttons as table cells with background
-4. Signature: symbol, vertical separator, name, role, legal name, contact and slogan; no quotes, banners or inactive networks
+4. Signature: composition and content chosen with the user (reference: _ASKIT_ symbol, vertical separator, name, role, legal name, contact and slogan); no quotes, banners or inactive networks
 5. Newsletter: 600px fluid, one topic, one button, optional image with `alt`, footer with legal name, tax ID, address and unsubscribe link
 6. Check every piece in _Gmail_ and _Outlook_ dark mode (see `found-single-light-theme`)
 
