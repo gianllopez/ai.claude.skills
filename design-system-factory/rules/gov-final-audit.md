@@ -12,7 +12,7 @@ tags: governance, audit, cleanup, conventions
 **Guidelines:**
 
 1. Files: compare the published list with the local tree; every file is expected (platform files, sources, generated files)
-2. Assets: every index record is used, except the logo variant set of `brand-logo-variants`, and documented; blob count equals record count
+2. Assets: every index record is used (logo variants under the conditions of `brand-logo-variants`) and documented; blob count equals record count
 3. Classes: every class in the bundle appears in a preview, the script or a component file; every documented class exists; no lone modifiers; every component uses its own block
 4. Conventions: _BEM_ English names; Spanish docs; italic proper nouns; values as inline code; one form of address; no shadows; tinted borders at 200; neutral control borders; logo and print minimums; icons from the library or registered as custom; slogan form; templates only; 4px grid (whole spacing steps, no `radius-md`, print sizes in multiples of 3pt); measured contrast for every text and icon pair
 5. Claims: every sentence in the overview that says "cada", "todos" or a count is checked against the files

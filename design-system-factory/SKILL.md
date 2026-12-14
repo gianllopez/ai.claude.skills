@@ -4,14 +4,16 @@ description: Standard for creating, extending and auditing a company's brand des
 license: MIT
 metadata:
   author: gianllopez
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Design System Factory
 
 Standard for building and maintaining the design system of a company brand: a single source that describes how every piece derived from the brand must look and be written, from tokens and components to printed stationery, digital documents, email and social templates. The system is brand-level, not a product: websites, apps, real presentations and personalized pieces are derived designs built from it. The rules optimize for one recognizable family across media, accessible contrast, print-ready output, predictable naming, and changes that are versioned and reviewable. The _ASK TECHNOLOGY S.A.S._ (_ASKIT_) system is the worked reference for every rule.
 
-**Scope.** Every brand built with this skill is a Colombian company, so the formats for money, dates, time and phones and the legal references (_Cámara de Comercio_, _DIAN_) are fixed. The form of address, the number of brand colors and every identity value come from each brand's intake; a new brand reuses the method and structure of _ASKIT_, never its values.
+## Scope
+
+Every brand built with this skill is a Colombian company, so the formats for money, dates, time and phones and the legal references (_Cámara de Comercio_, _DIAN_) are fixed. The form of address, the number of brand colors and every identity value come from each brand's intake; a new brand reuses the method and structure of _ASKIT_, never its values.
 
 ## When to Apply
 
@@ -93,7 +95,7 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 
 ### 5. Brand Assets (CRITICAL)
 
-- `brand-logo-variants` - The logo comes as a primary lockup and a symbol, each in fixed color variants, with text outlined and every derived format (PNG, favicon, app icons, manifest) generated from them
+- `brand-logo-variants` - The logo ships as a primary lockup and a symbol in only the color variants that catalog pieces use, with text outlined, plus the favicon, app icons and manifest when the brand has a website or app
 - `brand-logo-size-protection` - The logo keeps a clear space of 2X, never goes below its minimum screen and print sizes, and is never distorted, rotated or placed on the brand color
 - `brand-graphic-devices` - Brand graphics (pattern, progression, scaled slogan) come from a logo feature, keep that feature's corners, never sit behind text, and only one is used per piece
 - `brand-slogan-form` - The slogan keeps its exact wording, composed in two sizes at a 2–2.5 ratio and closed by a square brand-color dot where it works as a graphic, and as plain text with no period everywhere else
@@ -131,7 +133,7 @@ Priority orders where to look first; peak impact is the strongest rule in the se
 ### 10. Components (HIGH)
 
 - `comp-catalog` - A brand design system ships a fixed set of component groups, from brand rules to communication pieces, so any derived design finds its building blocks
-- `comp-documentation` - Each component has a Spanish documentation file (description, classes, measures or composition, Tailwind CSS equivalent when it applies, rules) and a preview
+- `comp-documentation` - Each component has a Spanish documentation file (description, classes, measures or composition, Tailwind CSS equivalent when it applies, rules) and a preview with no text that explains its use
 - `comp-overview` - The overview (the body of README.md) is the system's entry document, in Spanish, with the same sections in the same order for every brand; each section states the brand's decisions on its topic and links the component files that apply them
 - `comp-tokens-bundle` - Component CSS lives in one bundle of BEM classes built only from tokens, plus a minimal script for interaction the HTML cannot provide
 - `comp-accessibility` - Components use native elements and ARIA roles, give names to icon-only controls and charts, and support keyboard use

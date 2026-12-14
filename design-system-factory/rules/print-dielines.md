@@ -11,7 +11,7 @@ tags: print, die cut, folder, reference zones
 
 **Guidelines:**
 
-1. Dashed 1px `neutral-400` for slots and reference zones, documented as not printed
+1. Dashed 1px `neutral-400` for slots and reference zones, documented as not printed in the "Reglas" of the component file, never with a note in the preview (see `comp-documentation`)
 2. Exclude them from the print pipeline with `@media print { display: none; }`; the print shop defines the die (pocket shape, slots, spine)
 3. Place slots on the piece grid and document the position in mm (reference: 85 × 55 mm card slot centered on the pocket height, 18 mm from the right edge); slots and reference zones keep the real measures of the die in `mm` (see `print-real-size`)
 4. Know which side of the sheet each face prints on (the folder pocket face prints with the outside, so a blank inside keeps the job one-sided, 4/0: four colors on one side and none on the other)

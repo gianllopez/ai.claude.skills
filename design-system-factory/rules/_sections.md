@@ -39,7 +39,7 @@ description: Index of all rules of the design-system-factory skill, grouped by s
 
 ## Brand Assets
 
-- [Ship the Full Logo Variant Set](./brand-logo-variants.md)
+- [Ship Only the Logo Variants in Use](./brand-logo-variants.md)
 - [Respect Logo Minimum Sizes, Clear Space and Misuse Rules](./brand-logo-size-protection.md)
 - [Derive Graphic Devices From the Logo, One per Piece](./brand-graphic-devices.md)
 - [Set the Slogan in Its Fixed Form](./brand-slogan-form.md)

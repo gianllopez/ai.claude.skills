@@ -1,8 +1,8 @@
 # Design System Factory
 
-**Version 1.0.0**  
+**Version 1.1.0**  
 _Gian López_  
-_October 2026_
+_December 2026_
 
 > **Note:**  
 > This document is mainly for agents and LLMs to follow when maintaining,  
@@ -47,7 +47,7 @@ Standard for creating, extending and auditing a company's brand design system: p
    - [4.3 Use the Neutral Scale for Borders on White and for Controls](#43-use-the-neutral-scale-for-borders-on-white-and-for-controls)
    - [4.4 Define One Focus Ring and Fixed Hover and Disabled States](#44-define-one-focus-ring-and-fixed-hover-and-disabled-states)
 5. [Brand Assets](#5-brand-assets) — `CRITICAL`
-   - [5.1 Ship the Full Logo Variant Set](#51-ship-the-full-logo-variant-set)
+   - [5.1 Ship Only the Logo Variants in Use](#51-ship-only-the-logo-variants-in-use)
    - [5.2 Respect Logo Minimum Sizes, Clear Space and Misuse Rules](#52-respect-logo-minimum-sizes-clear-space-and-misuse-rules)
    - [5.3 Derive Graphic Devices From the Logo, One per Piece](#53-derive-graphic-devices-from-the-logo-one-per-piece)
    - [5.4 Set the Slogan in Its Fixed Form](#54-set-the-slogan-in-its-fixed-form)
@@ -419,7 +419,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 1. Write `class="chart__delta chart__delta--negative"`, never only the modifier
 2. If the base class carries no styles, still keep it in markup when the modifier is defined on it
-3. Modifiers with no CSS of their own are allowed only as documented hooks, listed under **Clases** in the component file (for example `folder--outside` marking a face)
+3. Modifiers with no CSS of their own are allowed only as documented hooks, listed under "Clases" in the component file (for example `folder--outside` marking a face)
 4. States the markup already expresses (`disabled`, `aria-selected`, `aria-expanded`, `aria-current`) are styled from the attribute, not with a modifier
 
 **Incorrect (modifier alone):**
@@ -850,34 +850,43 @@ Reference: [WCAG 2.2 focus visible](https://www.w3.org/TR/WCAG22/#focus-visible)
 
 ## 5. Brand Assets
 
-### 5.1 Ship the Full Logo Variant Set
+### 5.1 Ship Only the Logo Variants in Use
 
-**Impact (CRITICAL):** Missing variants push people to recolor or screenshot the logo, which is the most visible brand error.
+**Impact (CRITICAL):** A variant a piece needs but the system lacks pushes people to recolor or screenshot the logo, the most visible brand error; a variant no piece uses is one more file to keep, audit and get wrong.
 
 **Guidelines:**
 
-1. `logo__primary--*` (full logo, default) and `logo__symbol--*` (symbol only: app icon, favicon, avatar, watermark)
-2. Modifiers: `--gradient` (light backgrounds, default), `--gradient-negative` (dark backgrounds, primary only), `--flat` (solid brand colors, small sizes and print), `--negative` (all white), `--black` (one-ink print)
-3. Text converted to outlines; never retyped with the font
-4. Derived files: PNG for email (`--width_480`), symbol PNG for signatures (`--width_112`), SVG favicon = the symbol file, PNG favicon `--width_32`, app icons 180/192/512 light and 512 dark, and a `site.webmanifest`
-5. Remove duplicates (one SVG serving as both symbol and favicon is one file)
+1. Two forms: `logo__primary--*` (full logo, default) and `logo__symbol--*` (symbol only: favicon, app icon, avatar, small marks)
+2. Color modifiers to choose from: `--gradient` (light backgrounds, default), `--gradient-negative` (dark backgrounds, primary only), `--flat` (solid brand colors, small sizes and print), `--negative` (all white), `--black` (one-ink print)
+3. Ship a variant only when it is in use: a piece of the catalog (see `comp-catalog`) places it, or, for the favicon, the app icons and the `site.webmanifest`, the brand has a website or an app
+4. When a piece starts needing a variant, generate it then from the original vectors; when no piece uses a variant anymore, remove it (see `gov-versioning`, `gov-assets-registry`)
+5. Text converted to outlines; never retyped with the font
+6. Derived files, each generated from the variant it comes from and shipped under the same condition: PNG for email (`--width_480` for the newsletter, symbol `--width_112` for the signature); for a website or app, SVG favicon = the symbol file, PNG favicon `--width_32`, app icons 180/192/512 light and 512 dark, and a `site.webmanifest`
+7. The logo group file lists, next to each file, the pieces that use it, or the website or app
+8. Remove duplicates (one SVG serving as both symbol and favicon is one file)
 
-**Incorrect (one logo file for everything):**
+**Incorrect (every variant shipped, several with no piece using them):**
 
 ```text
-logo.png            # 2000 px, used in email, favicon, print and dark backgrounds
+logo__primary--gradient.svg            letter, folder, letterhead, post
+logo__primary--gradient-negative.svg   (no piece)
+logo__primary--flat.svg                (no piece)
+logo__primary--black.svg               (no piece)
+logo__symbol--negative.svg             (no piece)
+logo__favicon--gradient--width_32.png  (the brand has no website or app)
 ```
 
-**Correct (_ASKIT_ reference set):**
+**Correct (_ASKIT_ reference set, every file in use):**
 
 ```text
-logo__primary--gradient.svg            logo__symbol--gradient.svg   (also the SVG favicon)
-logo__primary--gradient-negative.svg   logo__symbol--flat.svg
-logo__primary--flat.svg                logo__symbol--negative.svg
-logo__primary--negative.svg            logo__symbol--black.svg
-logo__primary--black.svg               logo__favicon--gradient--width_32.png
-logo__primary--gradient--width_480.png logo__app-icon--light--width_180.png / _192 / _512
-logo__symbol--gradient--width_112.png  logo__app-icon--dark--width_512.png
+logo__primary--gradient.svg              letter, folder cover, letterhead, quote, invoice, post
+logo__symbol--gradient.svg               folder back cover, report header; also the SVG favicon
+logo__primary--gradient--width_480.png   newsletter
+logo__symbol--gradient--width_112.png    signature
+logo__favicon--gradient--width_32.png    askit.com.co
+logo__app-icon--light--width_180.png     askit.com.co (also _192 and _512)
+logo__app-icon--dark--width_512.png      askit.com.co
+site.webmanifest                         askit.com.co
 ```
 
 Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq1W)
@@ -1159,7 +1168,7 @@ Reference: [Playwright page.pdf](https://playwright.dev/docs/api/class-page#page
 
 **Guidelines:**
 
-1. Dashed 1px `neutral-400` for slots and reference zones, documented as not printed
+1. Dashed 1px `neutral-400` for slots and reference zones, documented as not printed in the "Reglas" of the component file, never with a note in the preview (see `comp-documentation`)
 2. Exclude them from the print pipeline with `@media print { display: none; }`; the print shop defines the die (pocket shape, slots, spine)
 3. Place slots on the piece grid and document the position in mm (reference: 85 × 55 mm card slot centered on the pocket height, 18 mm from the right edge); slots and reference zones keep the real measures of the die in `mm` (see `print-real-size`)
 4. Know which side of the sheet each face prints on (the folder pocket face prints with the outside, so a blank inside keeps the job one-sided, 4/0: four colors on one side and none on the other)
@@ -1627,12 +1636,13 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 
 1. First line after the title: one-sentence purpose
 2. **Clases**: every class of the block written in full (no `--error` shorthand), including helper elements and modifiers
-3. **Medidas** or **Composición**: sizes, tones and layout; **Tipografía**, **Impresión** and **Archivo de imprenta** for print pieces
+3. **Medidas or Composición**: sizes, tones and layout; "Tipografía", "Impresión" and "Archivo de imprenta" for print pieces
 4. **Equivalente en _Tailwind CSS_**: for every component in the "Marca" group and the interface groups of `comp-catalog` ("Acciones" to "Retroalimentación"), so projects with _Tailwind CSS_ can build them without `bundle.css`; not for "Comunicación"
-5. **Reglas**: short imperative bullets
+5. **Reglas**: short imperative bullets, including every explanation of when and how to use the component
 6. A preview that renders every variant and state, using only bundle classes, sample data in Spanish and a height that keeps open menus, tooltips and modals from being cropped
+7. The preview carries no text that explains the component's use (notes, captions, "usar para…" labels); that explanation goes in "Reglas", and the only text in the preview is the component's own sample content
 
-**Incorrect (incomplete file):**
+**Incorrect (incomplete file, use explained in the preview):**
 
 ```md
 # badge
@@ -1640,7 +1650,13 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 Etiqueta. Clases: `badge` + variante (`--error`, `--info`).
 ```
 
-**Correct (full shape):**
+```html
+<!-- components/badge/preview.html -->
+<span class="badge badge--success">Pagada</span>
+<p>Úsalo solo para estados; no es un botón.</p>
+```
+
+**Correct (full shape, use explained in Reglas):**
 
 ```md
 # badge
@@ -1660,6 +1676,14 @@ Etiqueta corta en forma de píldora para estados, categorías o novedades.
 **Reglas**
 
 - Una o dos palabras. No es un botón: no lleva acción.
+```
+
+```html
+<!-- components/badge/preview.html -->
+<span class="badge badge--success">Pagada</span>
+<span class="badge badge--error">Vencida</span>
+<span class="badge badge--warning">Pendiente</span>
+<span class="badge badge--info">Nueva</span>
 ```
 
 Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq1W)
@@ -1907,17 +1931,22 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 <div class="document__legal">CUFE: 3fa8b2… Resolución 18760000001 del 2026</div>
 ```
 
-**Correct (reserved legal block):**
+**Correct (reserved legal block, its use explained in Reglas):**
 
 ```html
+<!-- components/invoice/preview.html -->
 <div class="document__legal">
-  <span class="document__qr">QR de la DIAN</span>
-  <span
-    >Representación gráfica de la factura electrónica. CUFE, resolución de
-    facturación, rango de numeración y código QR: datos que entrega el proveedor
-    tecnológico autorizado.</span
-  >
+  <span class="document__qr" aria-hidden="true"></span>
+  <span>Representación gráfica de la factura electrónica</span>
 </div>
+```
+
+```md
+<!-- components/invoice/README.md -->
+
+**Reglas**
+
+- CUFE, resolución de facturación, rango de numeración y código QR: datos que entrega el proveedor tecnológico autorizado. La plantilla reserva el bloque y nunca los inventa.
 ```
 
 Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq1W)
@@ -2039,7 +2068,7 @@ Reference: [Semantic Versioning](https://semver.org/) · [Keep a Changelog](http
 2. To replace a file: upload the new one, update the index record (blob id and size), publish, verify, and only then delete the old blob
 3. After any removal, search the whole system for references to the old name (except the changelog) and update or remove every reference found
 4. The number of stored blobs must equal the number of index records
-5. A file no component or piece uses is removed, as a major version (see `gov-versioning`), except the logo variant set that `brand-logo-variants` requires for derived designs
+5. A file no component or piece uses is removed, as a major version (see `gov-versioning`); logo variants count as used under the conditions of `brand-logo-variants`
 
 **Incorrect (delete first, update later):**
 
@@ -2063,7 +2092,7 @@ Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq
 **Guidelines:**
 
 1. Files: compare the published list with the local tree; every file is expected (platform files, sources, generated files)
-2. Assets: every index record is used, except the logo variant set of `brand-logo-variants`, and documented; blob count equals record count
+2. Assets: every index record is used (logo variants under the conditions of `brand-logo-variants`) and documented; blob count equals record count
 3. Classes: every class in the bundle appears in a preview, the script or a component file; every documented class exists; no lone modifiers; every component uses its own block
 4. Conventions: _BEM_ English names; Spanish docs; italic proper nouns; values as inline code; one form of address; no shadows; tinted borders at 200; neutral control borders; logo and print minimums; icons from the library or registered as custom; slogan form; templates only; 4px grid (whole spacing steps, no `radius-md`, print sizes in multiples of 3pt); measured contrast for every text and icon pair
 5. Claims: every sentence in the overview that says "cada", "todos" or a count is checked against the files

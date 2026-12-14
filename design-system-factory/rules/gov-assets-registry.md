@@ -15,7 +15,7 @@ tags: governance, assets, registry, cleanup
 2. To replace a file: upload the new one, update the index record (blob id and size), publish, verify, and only then delete the old blob
 3. After any removal, search the whole system for references to the old name (except the changelog) and update or remove every reference found
 4. The number of stored blobs must equal the number of index records
-5. A file no component or piece uses is removed, as a major version (see `gov-versioning`), except the logo variant set that `brand-logo-variants` requires for derived designs
+5. A file no component or piece uses is removed, as a major version (see `gov-versioning`); logo variants count as used under the conditions of `brand-logo-variants`
 
 **Incorrect (delete first, update later):**
 

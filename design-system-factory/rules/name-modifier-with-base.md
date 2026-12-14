@@ -13,7 +13,7 @@ tags: naming, bem, modifiers, css
 
 1. Write `class="chart__delta chart__delta--negative"`, never only the modifier
 2. If the base class carries no styles, still keep it in markup when the modifier is defined on it
-3. Modifiers with no CSS of their own are allowed only as documented hooks, listed under **Clases** in the component file (for example `folder--outside` marking a face)
+3. Modifiers with no CSS of their own are allowed only as documented hooks, listed under "Clases" in the component file (for example `folder--outside` marking a face)
 4. States the markup already expresses (`disabled`, `aria-selected`, `aria-expanded`, `aria-current`) are styled from the attribute, not with a modifier
 
 **Incorrect (modifier alone):**

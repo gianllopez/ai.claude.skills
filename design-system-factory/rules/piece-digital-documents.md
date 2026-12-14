@@ -23,17 +23,22 @@ tags: documents, letterhead, quote, invoice, report
 <div class="document__legal">CUFE: 3fa8b2… Resolución 18760000001 del 2026</div>
 ```
 
-**Correct (reserved legal block):**
+**Correct (reserved legal block, its use explained in Reglas):**
 
 ```html
+<!-- components/invoice/preview.html -->
 <div class="document__legal">
-  <span class="document__qr">QR de la DIAN</span>
-  <span
-    >Representación gráfica de la factura electrónica. CUFE, resolución de
-    facturación, rango de numeración y código QR: datos que entrega el proveedor
-    tecnológico autorizado.</span
-  >
+  <span class="document__qr" aria-hidden="true"></span>
+  <span>Representación gráfica de la factura electrónica</span>
 </div>
+```
+
+```md
+<!-- components/invoice/README.md -->
+
+**Reglas**
+
+- CUFE, resolución de facturación, rango de numeración y código QR: datos que entrega el proveedor tecnológico autorizado. La plantilla reserva el bloque y nunca los inventa.
 ```
 
 Reference: [ASKIT design system](https://claude.ai/artifact/9eCaJesYHHVPdcU3Unoq1W)
