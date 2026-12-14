@@ -27,11 +27,18 @@ A scope is always given — the skill never guesses one.
 /review c265c4a core/api/   # that commit, narrowed to a path
 /review core/api/           # the files at that path, as they stand
 /review core/api/ deep      # same scope, read exhaustively
+/review security HEAD       # the last commit, security findings only
+/review security deep HEAD  # the same, read exhaustively
+/review performance accessibility changes  # two groups, their union
 ```
 
-`changes` and `deep` are reserved words; write `./changes` for a path with that name. Every other
-argument is disambiguated with `git rev-parse --verify --quiet "<arg>^{commit}"`: it resolves to a
-commit, or it is a path.
+`changes`, `deep`, and the five review groups — `correctness`, `security`, `performance`,
+`maintainability`, `accessibility` — are reserved words; write `./changes` for a path with that name.
+A group filters the review to that concern and tags each finding in the report; a request in Spanish
+maps to its group. _Review Groups_ in `SKILL.md` defines them.
+
+Every other argument is disambiguated with `git rev-parse --verify --quiet "<arg>^{commit}"`: it
+resolves to a commit, or it is a path.
 
 `changes` and a commit make the subject **a change**: only what was touched. A path on its own makes
 the subject **code as it stands**: every line at that path is in scope. `deep` is a modifier and does

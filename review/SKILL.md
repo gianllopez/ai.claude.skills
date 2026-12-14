@@ -1,6 +1,6 @@
 ---
 name: review
-description: Runs a code review against the standards a project already declares. Takes the uncommitted changes, a commit, or a path, with the first two optionally narrowed to paths; detects the stack, loads the matching best-practices skills, and reports findings ranked by impact — each with its rule, one sentence of rationale, and a minimal patch. Technology-agnostic: it owns the review process, never the language rules. Use when the user asks to review uncommitted changes, a commit, the last commit, a file, or a directory, or types /review.
+description: Runs a code review against the standards a project already declares. Takes the uncommitted changes, a commit, or a path, with the first two optionally narrowed to paths, and optionally filtered to review groups — correctness, security, performance, maintainability, accessibility; detects the stack, loads the matching best-practices skills, and reports findings ranked by impact and tagged with their group — each with its rule, one sentence of rationale, and a minimal patch. Technology-agnostic: it owns the review process, never the language rules. Use when the user asks to review uncommitted changes, a commit, the last commit, a file, or a directory, optionally for one concern such as security or performance, or types /review.
 allowed-tools:
   - Bash
   - Read
@@ -11,7 +11,7 @@ allowed-tools:
 license: MIT
 metadata:
   author: gianllopez
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Code Review Standards
@@ -32,12 +32,37 @@ of them.
 ## When to Apply
 
 - The user types `/review` with any of the scopes in _Step 1_
-- The user asks to _"review my changes"_, _"revisa lo que no he confirmado"_, _"review the last commit"_, _"revisa este archivo"_, _"review c265c4a"_, etc
+- The user asks to _"review my changes"_, _"revisa lo que no he confirmado"_, _"review the last commit"_, _"revisa este archivo"_, _"review c265c4a"_, _"revisa la seguridad de HEAD"_, etc
 - The user wants changes checked before they are committed, a commit checked before it is pushed, or a module read against the standards
 - A task finishes and the user asks whether its changes or commit meet the standards
 
 Do not run it to answer a question about code, to explain an implementation, or as an unrequested
 follow-up to work just written — a review is something the user asks for.
+
+## Review Groups
+
+A closed list. Every rule this skill loads and every finding it reports belongs to exactly one
+group:
+
+| Group             | Covers                                                                                        | In a request                     |
+| :---------------- | :-------------------------------------------------------------------------------------------- | :------------------------------- |
+| `correctness`     | errors — wrong output, crashes, unhandled states, broken contracts, data loss                 | _errores_, _bugs_, _correctitud_ |
+| `security`        | exposure — injection, missing authorization, leaked secrets, unsafe input handling            | _seguridad_                      |
+| `performance`     | speed and scale — wasted work, redundant queries or renders, unbounded growth under load      | _rendimiento_, _escalabilidad_   |
+| `maintainability` | cost of change — structure, typing, naming, duplication, drift from the project's conventions | _mantenibilidad_                 |
+| `accessibility`   | reach — semantics, labels, keyboard and assistive-technology support, contrast                | _accesibilidad_                  |
+
+Groups do two things: they filter what a review covers, and they organize its report. They
+add nothing to look for. The rules still come from the loaded standards, and a group with no loaded
+rule in it has nothing to enforce.
+
+**This skill does the classifying.** Rules do not declare a group, and no other skill changes to
+carry one. Assign each rule by the consequence it exists to prevent, read from its summary — and
+from its body when the summary does not settle it. A finding inherits its rule's group; one grounded
+in a failure scenario takes the group of the consequence the scenario names. A repository
+convention is classified the same way, and one whose only stated cost is consistency is
+`maintainability`. When a consequence spans two groups, take the one listed first above. The order
+is the tie-break, so two reviews of the same rule always agree.
 
 ## Workflow
 
@@ -69,9 +94,16 @@ A scope is always given — the skill never guesses one:
 | `/review <commit> <path>...` | What that commit changed inside those paths         | a change   |
 | `/review <path>...`          | The files at those paths, as they stand             | code as-is |
 
-`<commit>` is `HEAD` for the last one, or any hash or ref. `changes` and `deep` are reserved words;
-write `./changes` for a path with that name. `deep` combines with every form. A request in prose maps
-to the same forms: _"review my uncommitted changes"_ is `changes`.
+`<commit>` is `HEAD` for the last one, or any hash or ref. `changes`, `deep`, and the five group
+names are reserved words; write `./changes` or `./security` for a path with that name, and
+`heads/security` for a branch. `deep` and the groups combine with every form and with each other, in
+any position: `/review security HEAD`, `/review performance accessibility changes src/`. More than one
+group reviews their union; without one, all five are reviewed.
+
+A request in prose maps to the same forms: _"review my uncommitted changes"_ is `changes`. A request
+in Spanish maps to its group through the _In a request_ column of _Review Groups_: _"revisa la
+seguridad del último commit"_ is `security HEAD`. A concern that matches no group is not a filter —
+ask which group it means rather than reviewing all five or inventing a sixth.
 
 Disambiguate the remaining arguments instead of guessing from their shape — a short hash and a
 filename can look alike:
@@ -194,7 +226,8 @@ Load in three steps instead:
 
 1. **Index** — read the matched skill's `SKILL.md`. Its _Quick Reference_ lists every rule ID with a
    one-line summary, for about 3 KB
-2. **Select** — from the scope, pick the rule IDs whose summary plausibly touches what it holds
+2. **Select** — from the scope, pick the rule IDs whose summary plausibly touches what it holds,
+   and classify each into its group. When groups were requested, keep only the rules in them
 3. **Read** — read only those `rules/<id>.md`, about 6 KB each
 
 ### Step 3 · Review
@@ -205,9 +238,10 @@ Two passes:
 2. **Project conventions** — the repository's `CLAUDE.md` / `AGENTS.md`, which outrank the standards
    wherever the two disagree
 
-This skill hunts for nothing else, and carries no defect taxonomy of its own. What counts as wrong
-is what a loaded rule says is wrong, plus what the repository wrote down. A defect no rule claims is
-reported only if it is noticed while applying them — see _Step 4_ — and never searched for.
+This skill hunts for nothing else. Its groups sort what the rules find; they are not a checklist of
+their own. What counts as wrong is what a loaded rule says is wrong, plus what the repository wrote
+down. A defect no rule claims is reported only if it is noticed while applying them — see _Step 4_
+— and never searched for.
 
 #### Depth
 
@@ -266,6 +300,7 @@ belong in a review:
 
 - Anything a formatter, linter, typechecker, or compiler already catches — those run separately
 - Issues outside the scope, as _Step 1_ defines it
+- Anything outside the requested groups, failure scenarios included, when groups were requested
 - Style that no loaded rule and no repository convention states
 - Missing tests as a blanket complaint. A specific branch the change makes reachable and leaves
   untested is a finding; _"add tests"_ is not
@@ -285,6 +320,7 @@ What follows it is decided in _Step 6_.
 **Reviewing** 3 files · +214/−38 · commit `c265c4a`
 **Standards** react-core-best-practices · react-native-with-expo-best-practices · CLAUDE.md
 **Findings** 6 — 1 CRITICAL · 2 HIGH · 2 MEDIUM · 1 LOW
+**Groups** 3 correctness · 2 performance · 1 maintainability
 ```
 
 The first line names the scope in the shape it was resolved:
@@ -300,12 +336,17 @@ The first line names the scope in the shape it was resolved:
 Count untracked files and their lines as additions. State excluded files here in one clause when
 there were any: `lock files excluded`.
 
+The _Groups_ line counts the findings in each group, in the order of _Review Groups_, and omits the
+groups with none. When groups were requested, it lists exactly those, zeros included, so the filter
+is visible: `**Groups** 2 security · 0 performance (filtered)`.
+
 #### One block per finding
 
-Ordered by impact, then by file. Numbered continuously across the whole report.
+Ordered by impact, then by file, across every group — groups never split the ranking into
+sections. Numbered continuously across the whole report.
 
 ````text
-#### 1 · CRITICAL · `core/api/invoices/use-invoices.ts:22`
+#### 1 · CRITICAL · correctness · `core/api/invoices/use-invoices.ts:22`
 
 The effect fetches data — `state-effect-discipline`
 It re-fires on every render and never cancels on unmount, so a slow response overwrites a newer one.
@@ -318,7 +359,7 @@ It re-fires on every render and never cancels on unmount, so a slow response ove
 
 The four parts, in order, every time:
 
-- **Heading** — `#### <n> · <IMPACT> · ` then the anchor as inline code. Nothing else
+- **Heading** — `#### <n> · <IMPACT> · <group> · ` then the anchor as inline code. Nothing else
 - **Defect** — one clause naming what is wrong, then a spaced em dash and the rule ID in backticks. Omit the
   rule when the ground is a failure scenario
 - **Rationale** — exactly one sentence, and it states the consequence. _"It re-fires on every render
@@ -335,6 +376,9 @@ One line, naming what was actually checked so the result is falsifiable:
 ```markdown
 No findings. Reviewed 7 files against react-core-best-practices, react-native-with-expo-best-practices, and CLAUDE.md.
 ```
+
+When groups were requested, name them in the same line: `No security findings. Reviewed 7 files
+against …`.
 
 #### Language
 
