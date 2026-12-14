@@ -11,7 +11,7 @@ set -uo pipefail
 
 REVERSE_DOMAIN="$1"
 SERVICE_NAME="$2"
-PROJECT_DIR="$HOME/$REVERSE_DOMAIN/$SERVICE_NAME"
+PROJECT_DIR="/srv/$REVERSE_DOMAIN/$SERVICE_NAME"
 PROXY_NETWORK="$(echo "$REVERSE_DOMAIN" | tr '.' '-')-proxy"
 
 failures=0
@@ -51,7 +51,7 @@ fi
 # Deploy Key SSH alias for this service
 deploy_alias="$REVERSE_DOMAIN.$SERVICE_NAME"
 
-if grep -rlq "Host[[:space:]]\+$deploy_alias\b" "$HOME/.ssh/config.d/" 2>/dev/null; then
+if grep -q "Host[[:space:]]\+$deploy_alias\b" "/etc/ssh/ssh_config.d/$REVERSE_DOMAIN.conf" 2>/dev/null; then
   printf 'INFO  Deploy Key alias "%s" already configured\n' "$deploy_alias"
 else
   printf 'INFO  Deploy Key alias "%s" not found yet — Step 3 will create one\n' "$deploy_alias"

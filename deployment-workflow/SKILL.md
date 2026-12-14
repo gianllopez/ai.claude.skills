@@ -10,7 +10,7 @@ allowed-tools:
 license: MIT
 metadata:
   author: gianllopez
-  version: 1.0.0
+  version: 2.0.0
 ---
 
 # Deployment Workflow
@@ -47,14 +47,12 @@ source of truth for how each identifier is shaped:
 | :-------------------------------- | :---------------------------------------- | :----------------------------------- | :---------------------------- |
 | Server _SSH_ alias                | already exists                            | `<reverse-domain>.<environment>`     | `com.example.production`      |
 | _Deploy Key_ _SSH_ alias          | this skill creates it, on the server only | `<reverse-domain>.<service>`         | `com.example.api`             |
-| Remote project directory          | this skill creates it                     | `~/<reverse-domain>/<service>`       | `~/com.example/api`           |
+| Remote project directory          | this skill creates it                     | `/srv/<reverse-domain>/<service>`    | `/srv/com.example/api`        |
 | Proxy _Docker_ network (external) | already exists                            | `<reverse-domain-with-dashes>-proxy` | `com-example-proxy`           |
 | Service container name            | this skill sets it                        | `<reverse-domain>.<service>`         | `com.example.api`             |
 | _Caddy_ site file                 | this skill adds it                        | `sites/<subdomain>.<domain>.caddy`   | `sites/api.example.com.caddy` |
 
-A server hosts exactly one project's services — the user does not mix projects on the same host —
-so `<service>` alone is enough to disambiguate the _Deploy Key_ alias from the server alias; only the
-last segment differs (`<environment>` vs `<service>`).
+A server belongs to a single project — one reverse domain — and a single _Caddy_ instance, that project's proxy, is the only process that publishes host ports. A service is exposed only through it: by joining the proxy network and adding a site file to the proxy repository. Never add a second _Caddy_ or let a service publish its own port.
 
 ## Workflow
 
@@ -97,16 +95,17 @@ a failure "to see what happens," and never retry a failed check silently more th
 
 ### Step 3 · Deploy Key
 
-Read `~/.ssh/config.d/**/*.conf` on the **server** (not the local machine) for a `Host` matching
-`<reverse-domain>.<service>`.
+Read `/etc/ssh/ssh_config.d/<reverse-domain>.conf` on the **server** (not the local machine) for a
+`Host` matching `<reverse-domain>.<service>`.
 
 - **If it exists**, use it as the `git clone` remote's host and move on
 - **If it does not**, this is a new service. Ask the user, with `AskUserQuestion`, what comment
   (`-C`) to embed in the key — never derive or default it silently — then generate a new, dedicated
-  key pair on the server
-  (`ssh-keygen -t ed25519 -C "<user-provided comment>" -f ~/.ssh/keys/<reverse-domain>.<service> -N ""`),
-  add the matching `Host` block to the server's `~/.ssh/config.d/` (following the pattern above),
-  then **stop and hand the public key to the user** so they can register it as a read-only
+  key pair on the server in `/etc/ssh/keys/deploy/<reverse-domain>/`, owned by
+  `root:<reverse-domain>` with mode `640`
+  (`sudo mkdir -p /etc/ssh/keys/deploy/<reverse-domain> && sudo ssh-keygen -t ed25519 -C "<user-provided comment>" -f /etc/ssh/keys/deploy/<reverse-domain>/<reverse-domain>.<service> -N "" && sudo chown root:<reverse-domain> /etc/ssh/keys/deploy/<reverse-domain>/<reverse-domain>.<service>{,.pub} && sudo chmod 640 /etc/ssh/keys/deploy/<reverse-domain>/<reverse-domain>.<service>{,.pub}`),
+  append the matching `Host` block to the server's `/etc/ssh/ssh_config.d/<reverse-domain>.conf`
+  with `sudo tee -a` (following the pattern above), then **stop and hand the public key to the user** so they can register it as a read-only
   [Deploy Key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
   on the repository. Registering a key on _GitHub_ is the user's action — this skill never has
   _GitHub_ credentials and never should
@@ -117,11 +116,11 @@ the only correct scope for a clone-only workflow.
 ### Step 4 · Clone or update
 
 ```bash
-# first deploy
-ssh <server-alias> "git clone <deploy-key-alias>:<org>/<repo>.git ~/<reverse-domain>/<service>"
+# first deploy — the directory is owned by root:<reverse-domain> with mode 2775
+ssh <server-alias> "sudo install -d -o root -g <reverse-domain> -m 2775 /srv/<reverse-domain>/<service> && git clone <deploy-key-alias>:<org>/<repo>.git /srv/<reverse-domain>/<service>"
 
 # redeploy (directory already exists — Step 2 confirms this)
-ssh <server-alias> "cd ~/<reverse-domain>/<service> && git fetch && git checkout <ref> && git pull"
+ssh <server-alias> "cd /srv/<reverse-domain>/<service> && git fetch && git checkout <ref> && git pull"
 ```
 
 Never `rm -rf` an existing directory to force a clean clone — an existing directory means a
@@ -152,7 +151,7 @@ edit here is exactly the kind of mistake this skill exists to prevent.
 ### Step 7 · Bring the service up
 
 ```bash
-ssh <server-alias> "cd ~/<reverse-domain>/<service> && docker compose up -d --build"
+ssh <server-alias> "cd /srv/<reverse-domain>/<service> && docker compose up -d --build"
 ```
 
 Include `--build` only if the `compose.yml` read in Step 6 defines a `build:` key for this service
@@ -184,7 +183,7 @@ credentials needed for Step 3's _Deploy Key_:
    repository and reloading without restarting the proxy container:
 
 ```bash
-ssh <server-alias> "cd ~/<reverse-domain>/proxy && git pull && docker exec <reverse-domain>.proxy caddy reload --config /etc/caddy/Caddyfile"
+ssh <server-alias> "cd /srv/<reverse-domain>/proxy && git pull && docker exec <reverse-domain>.proxy caddy reload --config /etc/caddy/Caddyfile"
 ```
 
 Skip this step entirely on a redeploy of an already-registered service.
